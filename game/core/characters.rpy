@@ -1,18 +1,18 @@
 # Character Images
 
-image quixote = Transform("images/quixote_fue_ostamara.png", yoffset=-5)
-image furique = Transform("images/furique_vallitu.png", yoffset=-5)
-image torrez = Transform("images/torrez_fue_léon.png", yoffset=-5)
-image aurgenbia = Transform("images/aurgenbia_panzarre.png", yoffset=-5)
-image gaucho = Transform("images/gaucho_fue_léon.png", yoffset=-5)
-image cervanzian = Transform("images/cervanzian_mulocco.png", yoffset=-5)
-image isine = Transform("images/Isine_fue_Tholedo.png", yoffset=-5)
-image charristo = Transform("images/Charristo_fue_Tholedo.png", yoffset=-5)
-image mate = Transform("images/Maté_fue_Tholedo.png", yoffset=-5)
-image calitz = Transform("images/Cálitz_fue_Tholedo.png", yoffset=-5)
-image sicill = Transform("images/Sicill fue Tholedo.png", yoffset=-5)
-image robertz = Transform("images/Robertz_fue_Tholedo.png", yoffset=-5)
-image solene = Transform("images/Solène_Lapis.png", yoffset=-5)
+image quixote = Transform("images/quixote_fue_ostamara.png", yoffset=-8)
+image furique = Transform("images/furique_vallitu.png", yoffset=-8)
+image torrez = Transform("images/torrez_fue_léon.png", yoffset=-8)
+image aurgenbia = Transform("images/aurgenbia_panzarre.png", yoffset=-8)
+image gaucho = Transform("images/gaucho_fue_léon.png", yoffset=-8)
+image cervanzian = Transform("images/cervanzian_mulocco.png", yoffset=-8)
+image isine = Transform("images/Isine_fue_Tholedo.png", yoffset=-8)
+image charristo = Transform("images/Charristo_fue_Tholedo.png", yoffset=-8)
+image mate = Transform("images/Maté_fue_Tholedo.png", yoffset=-8)
+image calitz = Transform("images/Cálitz_fue_Tholedo.png", yoffset=-8)
+image sicill = Transform("images/Sicill fue Tholedo.png", yoffset=-8)
+image robertz = Transform("images/Robertz_fue_Tholedo.png", yoffset=-8)
+image solene = Transform("images/Solène_Lapis.png", yoffset=-8)
 
 # Narrator
 

@@ -1,19 +1,99 @@
-## Galaxy map: the painted field with every rendered galaxy spinning in place.
-## Hover/selection removed; the map just shows the galaxies and a Back button.
-## Art: gui/gmap/. (eos_gmap_regions/_info in eos_gmap_data.rpy and the
-## eos_focus_preview screen below are now unused; kept for when selection returns.)
+## Galaxy map (Phase 1: zoom + pan foundation).
+## The painted base is shown in a zoomable/pannable viewport. Mouse wheel zooms
+## toward the cursor, +/- buttons zoom to centre, left-drag pans; both axes clamp
+## to the map edges. Galaxy stills/spins and the semantic-zoom ladder come later;
+## everything will read EOS_MAP_* and eos_spin_layout so paint <-> 3D stay aligned.
+
+## map canvas = the base image; equals the screen at zoom 1.0 (whole map fits).
+define EOS_MAP_W = 3840
+define EOS_MAP_H = 2160
+define EOS_MAP_MINZ = 1.0        ## 1.0 = whole painted map fills the screen
+define EOS_MAP_MAXZ = 4.0        ## one galaxy roughly fills the screen
+define EOS_MAP_WHEEL = 1.12      ## zoom factor per wheel notch
+
+## semantic-zoom crossfade band: painted map below FADE0, dip through black at
+## FADEMID, 3D galaxies (gui/gmap/galaxies.png, aligned to the base) above FADE1.
+define EOS_MAP_FADE0 = 1.30
+define EOS_MAP_FADEMID = 1.70
+define EOS_MAP_FADE1 = 2.10
+
+init python:
+    ## All zoom/pan state + math in one place (DRY). The screen is a thin shell.
+    class EosMapState(object):
+        def __init__(self):
+            self.zoom = EOS_MAP_MINZ
+            self.xadj = ui.adjustment()     ## viewport scroll, in scaled-map pixels
+            self.yadj = ui.adjustment()
+
+        def _vw(self):
+            return float(config.screen_width)
+        def _vh(self):
+            return float(config.screen_height)
+
+        def set_zoom(self, nz, at=None):
+            ## zoom to nz, keeping the map point under `at` (screen px) fixed.
+            nz = max(EOS_MAP_MINZ, min(EOS_MAP_MAXZ, nz))
+            z0 = self.zoom
+            if abs(nz - z0) < 1e-4:
+                return
+            if at is None:
+                at = (self._vw() / 2.0, self._vh() / 2.0)
+            cx, cy = at
+            ox0, oy0 = self.xadj.value, self.yadj.value
+            self.zoom = nz
+            ## new scroll so the cursor keeps pointing at the same map pixel
+            nx = (cx + ox0) * nz / z0 - cx
+            ny = (cy + oy0) * nz / z0 - cy
+            self.xadj.value = max(0.0, min(EOS_MAP_W * nz - self._vw(), nx))
+            self.yadj.value = max(0.0, min(EOS_MAP_H * nz - self._vh(), ny))
+            renpy.restart_interaction()
+
+        def wheel(self, factor):
+            self.set_zoom(self.zoom * factor, at=renpy.get_mouse_pos())
+
+        def button_zoom(self, factor):
+            self.set_zoom(self.zoom * factor)   ## centre-anchored
+
+    ## zoom -> layer opacity (pure functions of zoom; the ladder lives here).
+    def eos_paint_alpha(z):
+        if z <= EOS_MAP_FADE0: return 1.0
+        if z >= EOS_MAP_FADEMID: return 0.0
+        return (EOS_MAP_FADEMID - z) / (EOS_MAP_FADEMID - EOS_MAP_FADE0)
+    def eos_galaxies_alpha(z):
+        if z <= EOS_MAP_FADEMID: return 0.0
+        if z >= EOS_MAP_FADE1: return 1.0
+        return (z - EOS_MAP_FADEMID) / (EOS_MAP_FADE1 - EOS_MAP_FADEMID)
 
 screen galaxy_map(from_event=False):
     modal True
     zorder 200
-    add "gui/gmap/base.png"
+    default ms = EosMapState()
 
-    ## spinning galaxies: any galaxy with a rendered turntable loops in place at its
-    ## map position/size. (Static rendered field layer removed.)
-    for _gk, _gd in eos_spin_layout.items():
-        $ _sv = eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH)
-        if _sv is not None:
-            add _sv pos (_gd[0], _gd[1])
+    ## the zoomable/pannable map layer
+    viewport id "eos_mapvp":
+        xadjustment ms.xadj
+        yadjustment ms.yadj
+        draggable True
+        mousewheel False
+        child_size (int(EOS_MAP_W * ms.zoom), int(EOS_MAP_H * ms.zoom))
+        fixed:
+            xysize (int(EOS_MAP_W * ms.zoom), int(EOS_MAP_H * ms.zoom))
+            ## painted chart (fades out) then 3D galaxies on black (fade in),
+            ## with a dip through black between -> "paint dissolves into the stars".
+            if eos_paint_alpha(ms.zoom) > 0.0:
+                add Transform("gui/gmap/base.png", zoom=ms.zoom, alpha=eos_paint_alpha(ms.zoom))
+            if eos_galaxies_alpha(ms.zoom) > 0.0:
+                add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
+
+    ## mouse wheel = zoom toward the cursor
+    key "mousedown_4" action Function(ms.wheel, EOS_MAP_WHEEL)
+    key "mousedown_5" action Function(ms.wheel, 1.0 / EOS_MAP_WHEEL)
+
+    ## on-screen zoom controls (trackpad / controller friendly)
+    vbox:
+        xpos 48 ypos 300 spacing 18
+        textbutton "+" style "eos_gm_back" text_style "eos_gm_back_text" action Function(ms.button_zoom, 1.25)
+        textbutton "−" style "eos_gm_back" text_style "eos_gm_back_text" action Function(ms.button_zoom, 0.8)
 
     textbutton (_("Return to Event") if from_event else _("Back")):
         style "eos_gm_back"

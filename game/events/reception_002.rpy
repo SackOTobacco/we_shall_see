@@ -39,10 +39,10 @@ define joziff = Character("{a=codex_name:joziff_ivanothy}Józiff Ivanothy{/a}")
 define bourbon = Character("{a=codex_name:bourbon_landstrouss}Bourbon Landstrouss{/a}")
 define zladisyormund = Character("{a=codex_name:zladisyormund_kesfer}Zladisyormund Kesfer{/a}")
 
-image zichy_portrait = Transform("images/Zichy_Hoovitz.png", yoffset=-5)
-image joziff_portrait = Transform("images/Józiff_Ivanothy.png", yoffset=-5)
-image bourbon_portrait = Transform("images/Bourbon_Landstrouss.png", yoffset=-5)
-image zladisyormund_portrait = Transform("images/Zladisyormund_Kesfer.png", yoffset=-5)
+image zichy_portrait = Transform("images/Zichy_Hoovitz.png", yoffset=-8)
+image joziff_portrait = Transform("images/Józiff_Ivanothy.png", yoffset=-8)
+image bourbon_portrait = Transform("images/Bourbon_Landstrouss.png", yoffset=-8)
+image zladisyormund_portrait = Transform("images/Zladisyormund_Kesfer.png", yoffset=-8)
 
 init python:
     import re

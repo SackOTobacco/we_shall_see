@@ -123,7 +123,8 @@ style window:
 
 screen quick_menu():
     zorder 100
-    if quick_menu:
+    ## hide the quick bar while the galaxy map is open (it has its own controls)
+    if quick_menu and not renpy.get_screen("galaxy_map"):
         hbox:
             xalign 0.5
             ## In dialogue the text box sits at the bottom, so move this bar to
