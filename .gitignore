@@ -24,3 +24,7 @@
 /dialogue.tab
 /dialogue.txt
 /strings.json
+
+# macOS cruft
+.DS_Store
+Icon?
