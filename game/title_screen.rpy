@@ -8,6 +8,9 @@ screen main_menu():
 
     add "gui/main_menu.png"
 
+    ## TEST: one spinning galaxy on the title screen (remove when confirmed)
+    add eos_spin_view("kamm_emp", 900) pos (1280, 780)
+
     text "Empire of Suzerain" style "eos_title" xpos 1280 ypos 296 anchor (0.5, 0.5)
 
     if not eos_menu_open:

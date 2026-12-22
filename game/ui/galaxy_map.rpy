@@ -13,6 +13,13 @@ screen galaxy_map(from_event=False):
 
     add "gui/gmap/base.png"
 
+    ## spinning galaxies: any galaxy with a rendered turntable loops in place at its
+    ## map position/size. (Static rendered field layer removed.)
+    for _gk, _gd in eos_spin_layout.items():
+        $ _sv = eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH)
+        if _sv is not None:
+            add _sv pos (_gd[0], _gd[1])
+
     ## dim everything, then redraw the hovered galaxy lit
     if hov:
         add Solid("#00000073")
@@ -27,6 +34,9 @@ screen galaxy_map(from_event=False):
             hovered [SetScreenVariable("hov", gkey), SetScreenVariable("pip", None)]
             unhovered [SetScreenVariable("hov", None), SetScreenVariable("pip", None)]
             action NullAction()
+
+    ## selected galaxy: show its 3D spin, large, in the top-left corner (if rendered)
+    use eos_focus_preview(hov)
 
     if hov:
         $ _gname = eos_gmap_regions[hov][0]
@@ -112,6 +122,16 @@ screen galaxy_map(from_event=False):
         text_style "eos_gm_back_text"
         xpos 2460 ypos 1380 anchor (1.0, 0.5)
         action Return("back")
+
+
+## Reusable focus-mode preview: a galaxy's 3D spin, large, in the top-left corner,
+## with its name. One component, used anywhere a galaxy is "in focus" (the map's
+## hover, and reusable elsewhere). Spin direction/speed come from eos_spin_view
+## (eos_spin_reverse), so it matches however that galaxy spins on the map.
+screen eos_focus_preview(gkey, width=640, spin_pos=(350, 340)):
+    if gkey and eos_spin_frames(gkey) > 0:
+        add eos_spin_view(gkey, width) pos spin_pos
+        text "[eos_gmap_regions[gkey][0]!q]" style "eos_gm_name" xpos 60 ypos 70
 
 
 ## ---------- styles (no box, border or glow on words) ----------
