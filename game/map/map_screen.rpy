@@ -13,9 +13,9 @@ define EOS_MAP_WHEEL = 1.12      ## zoom factor per wheel notch
 
 ## semantic-zoom crossfade band: painted map below FADE0, dip through black at
 ## FADEMID, 3D galaxies (gui/gmap/galaxies.png, aligned to the base) above FADE1.
-define EOS_MAP_FADE0 = 1.30
-define EOS_MAP_FADEMID = 1.70
-define EOS_MAP_FADE1 = 2.10
+define EOS_MAP_FADE0 = 2.18
+define EOS_MAP_FADEMID = 2.56
+define EOS_MAP_FADE1 = 2.94
 
 init python:
     ## All zoom/pan state + math in one place (DRY). The screen is a thin shell.
