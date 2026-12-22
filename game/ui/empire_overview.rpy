@@ -1,6 +1,6 @@
 screen empire_overview():
     
-    use topbar
+    use eos_statbar
     use navigation
 
     frame:

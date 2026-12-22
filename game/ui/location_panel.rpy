@@ -1,107 +1,59 @@
+## Location popups over the galaxy map.
+##
+## location_panel  = the action menu (shown as an overlay by the map markers in
+##                   systems/map.rpy). Themed to match eos_loc_menu, but kept
+##                   overlay-based (Show) with self-contained actions so the map
+##                   stays behind it and nothing in the map flow changes.
+## "View Codex"    = opens the themed info panel eos_loc_panel (eos_location.rpy).
+##
+## zorder 201 so it sits above the modal galaxy map (zorder 200).
+
 screen location_panel(location, from_event=False):
 
-    # The map is modal at zorder 200, so location details must appear above it.
     zorder 201
     modal True
 
-    frame:
+    add Solid("#0C2A2DB3")                      ## teal 70%, matches the menu theme
+
+    vbox:
 
         xalign 0.5
         yalign 0.5
+        spacing 34
 
-        padding (20, 20)
+        text CODEX[location]["name"] style "eos_heading" size 56 xalign 0.5
 
-        vbox:
+        null height 20
 
-            spacing 15
+        if location == "isa_bellmare" and active_event and from_event:
 
-            text CODEX[location]["name"]
+            textbutton "Return to Event":
+                style "eosg_mid_button"
+                text_style "eosg_word_big"
+                action [Hide("location_panel"), Hide("galaxy_map")]
 
-            textbutton "View Codex":
+        elif location == "isa_bellmare" and active_event:
 
-                action [
-                    Hide("location_panel"),
-                    Show(
-                        "codex_screen",
-                        location=location
-                    )
-                ]
+            textbutton "Review Matters":
+                style "eosg_mid_button"
+                text_style "eosg_word_big"
+                action [Hide("location_panel"), Jump(current_event)]
 
-            if location == "isa_bellmare" and active_event and from_event:
+        textbutton "View Codex":
+            style "eosg_mid_button"
+            text_style "eosg_word_big"
+            action [Hide("location_panel"), Function(codex_link, location)]
 
-                textbutton "Return to Event":
+        if location == "isa_bellmare":
 
-                    action [
-                        Hide("location_panel"),
-                        Hide("galaxy_map")
-                    ]
+            textbutton "Imperial Administration":
+                style "eosg_mid_button"
+                text_style "eosg_word_big"
+                action [Hide("location_panel"), Jump("empire_overview")]
 
-            elif location == "isa_bellmare" and active_event:
+        textbutton "Close":
+            style "eosg_mid_button"
+            text_style "eosg_word_big"
+            action Hide("location_panel")
 
-                textbutton "Review Matters":
-
-                    action [
-                        Hide("location_panel"),
-                        Jump(current_event)
-                    ]
-
-            if location == "isa_bellmare":
-
-                textbutton "Imperial Administration":
-
-                    action [
-                        Hide("location_panel"),
-                        Jump("empire_overview")
-                    ]
-
-            textbutton "Close":
-
-                action Hide(
-                    "location_panel"
-                )
-                
-screen codex_screen(location):
-
-    # The codex is opened from a location panel while the modal map remains.
-    zorder 201
-    modal True
-
-    frame:
-
-        xalign 0.5
-        yalign 0.5
-
-        xsize 1000
-        ysize 700
-
-        padding (20, 20)
-
-        vbox:
-
-            spacing 15
-
-            text CODEX[location]["name"]
-
-            text CODEX[location]["title"]
-
-            viewport:
-
-                draggable True
-                mousewheel True
-
-                xsize 940
-                ysize 500
-
-                scrollbars "vertical"
-
-                text CODEX[location]["text"]:
-
-                    xmaximum 920
-
-            null height 20
-
-            textbutton "Close":
-
-                action Hide(
-                    "codex_screen"
-                )
+    key "game_menu" action Hide("location_panel")

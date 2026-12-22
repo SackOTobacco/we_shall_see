@@ -153,13 +153,8 @@ default map_srta_hovered = False
 default map_grand_derubian_hovered = False
 
 
-screen galaxy_map(from_event=False):
-
-    on "show" action Function(
-        reset_map_view,
-        map_x_adjustment,
-        map_y_adjustment
-    )
+## Retired world-map version. Replaced by the hover galaxy map in ui/galaxy_map.rpy.
+screen galaxy_map_worldmap(from_event=False):
 
     # The map is a separate interaction from the event underneath it. Keep
     # it above overlay controls and make it modal so pointer and keyboard
@@ -168,25 +163,7 @@ screen galaxy_map(from_event=False):
     modal True
 
     # ========================================================
-    # MOUSE WHEEL = ZOOM
-    # ========================================================
-
-    key "mousedown_4" action Function(
-        adjust_map_zoom,
-        MAP_ZOOM_STEP,
-        map_x_adjustment,
-        map_y_adjustment
-    )
-
-    key "mousedown_5" action Function(
-        adjust_map_zoom,
-        -MAP_ZOOM_STEP,
-        map_x_adjustment,
-        map_y_adjustment
-    )
-
-    # ========================================================
-    # MAP SCALE
+    # MAP SCALE  (fixed; zoom removed)
     # ========================================================
 
     $ map_scale = map_zoom / MAP_INITIAL_ZOOM
@@ -215,17 +192,17 @@ screen galaxy_map(from_event=False):
         xfill True
         yfill True
 
-        draggable True
+        draggable False
         mousewheel False
         scrollbars None
 
         xadjustment map_x_adjustment
         yadjustment map_y_adjustment
 
-        # Original starting viewpoint.
+        # Fixed fit-to-width view: no pan, no zoom.
 
-        xinitial MAP_X_INITIAL
-        yinitial MAP_Y_INITIAL
+        xinitial 0
+        yinitial 0
 
 
         fixed:
@@ -247,7 +224,7 @@ screen galaxy_map(from_event=False):
             # ====================================================
 
             if map_grand_derubian_hovered or (
-                renpy.get_screen("codex_popup") is not None
+                renpy.get_screen("eos_entry") is not None
                 and codex_current == "grand_derubian"
             ):
 
@@ -259,7 +236,7 @@ screen galaxy_map(from_event=False):
                     zoom map_zoom
 
             elif map_srta_hovered or (
-                renpy.get_screen("codex_popup") is not None
+                renpy.get_screen("eos_entry") is not None
                 and codex_current == "srta"
             ):
 
@@ -271,7 +248,7 @@ screen galaxy_map(from_event=False):
                     zoom map_zoom
 
             elif map_zereck_hovered or (
-                renpy.get_screen("codex_popup") is not None
+                renpy.get_screen("eos_entry") is not None
                 and codex_current == "zereck"
             ):
 
@@ -283,7 +260,7 @@ screen galaxy_map(from_event=False):
                     zoom map_zoom
 
             elif map_kammaria_hovered or (
-                renpy.get_screen("codex_popup") is not None
+                renpy.get_screen("eos_entry") is not None
                 and codex_current == "kammaria"
             ):
 
@@ -295,7 +272,7 @@ screen galaxy_map(from_event=False):
                     zoom map_zoom
 
             elif map_fespia_hovered or (
-                renpy.get_screen("codex_popup") is not None
+                renpy.get_screen("eos_entry") is not None
                 and codex_current == "fespia"
             ):
 
@@ -307,7 +284,7 @@ screen galaxy_map(from_event=False):
                     zoom map_zoom
 
             elif map_veiden_hovered or (
-                renpy.get_screen("codex_popup") is not None
+                renpy.get_screen("eos_entry") is not None
                 and codex_current == "veiden"
             ):
 
@@ -319,7 +296,7 @@ screen galaxy_map(from_event=False):
                     zoom map_zoom
 
             elif map_caetzar_hovered or (
-                renpy.get_screen("codex_popup") is not None
+                renpy.get_screen("eos_entry") is not None
                 and codex_current == "caetzar"
             ):
 
@@ -331,7 +308,7 @@ screen galaxy_map(from_event=False):
                     zoom map_zoom
 
             elif map_eternal_star_hovered or (
-                renpy.get_screen("codex_popup") is not None
+                renpy.get_screen("eos_entry") is not None
                 and codex_current == "eternal_star"
             ):
 
@@ -532,7 +509,7 @@ screen galaxy_map(from_event=False):
                     zoom=map_zoom
                 )
 
-                action Function(codex_link, "grand_derubian")
+                action None   ## nation has no event: hover only, not clickable (was codex_link 'grand_derubian')
 
                 null:
                     xsize int(MAP_IMAGE_WIDTH * map_zoom)
@@ -555,7 +532,7 @@ screen galaxy_map(from_event=False):
                     zoom=map_zoom
                 )
 
-                action Function(codex_link, "srta")
+                action None   ## nation has no event: hover only, not clickable (was codex_link 'srta')
 
                 null:
                     xsize int(MAP_IMAGE_WIDTH * map_zoom)
@@ -578,7 +555,7 @@ screen galaxy_map(from_event=False):
                     zoom=map_zoom
                 )
 
-                action Function(codex_link, "zereck")
+                action None   ## nation has no event: hover only, not clickable (was codex_link 'zereck')
 
                 null:
                     xsize int(MAP_IMAGE_WIDTH * map_zoom)
@@ -601,7 +578,7 @@ screen galaxy_map(from_event=False):
                     zoom=map_zoom
                 )
 
-                action Function(codex_link, "kammaria")
+                action None   ## nation has no event: hover only, not clickable (was codex_link 'kammaria')
 
                 null:
                     xsize int(MAP_IMAGE_WIDTH * map_zoom)
@@ -624,7 +601,7 @@ screen galaxy_map(from_event=False):
                     zoom=map_zoom
                 )
 
-                action Function(codex_link, "fespia")
+                action None   ## nation has no event: hover only, not clickable (was codex_link 'fespia')
 
                 null:
                     xsize int(MAP_IMAGE_WIDTH * map_zoom)
@@ -647,7 +624,7 @@ screen galaxy_map(from_event=False):
                     zoom=map_zoom
                 )
 
-                action Function(codex_link, "veiden")
+                action None   ## nation has no event: hover only, not clickable (was codex_link 'veiden')
 
                 null:
                     xsize int(MAP_IMAGE_WIDTH * map_zoom)
@@ -670,7 +647,7 @@ screen galaxy_map(from_event=False):
                     zoom=map_zoom
                 )
 
-                action Function(codex_link, "caetzar")
+                action None   ## nation has no event: hover only, not clickable (was codex_link 'caetzar')
 
                 null:
                     xsize int(MAP_IMAGE_WIDTH * map_zoom)
@@ -693,7 +670,7 @@ screen galaxy_map(from_event=False):
                     zoom=map_zoom
                 )
 
-                action Function(codex_link, "eternal_star")
+                action None   ## nation has no event: hover only, not clickable (was codex_link 'eternal_star')
 
                 null:
                     xsize int(MAP_IMAGE_WIDTH * map_zoom)
@@ -707,12 +684,12 @@ screen galaxy_map(from_event=False):
             textbutton "★":
 
                 xpos int(
-                    (9700 / MAP_INITIAL_ZOOM)
+                    (8979 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
                 ypos int(
-                    (5100 / MAP_INITIAL_ZOOM)
+                    (3256 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
@@ -734,12 +711,12 @@ screen galaxy_map(from_event=False):
             textbutton "●":
 
                 xpos int(
-                    (10900 / MAP_INITIAL_ZOOM)
+                    (8488 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
                 ypos int(
-                    (3200 / MAP_INITIAL_ZOOM)
+                    (2494 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
@@ -761,12 +738,12 @@ screen galaxy_map(from_event=False):
             textbutton "●":
 
                 xpos int(
-                    (11900 / MAP_INITIAL_ZOOM)
+                    (10419 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
                 ypos int(
-                    (5070 / MAP_INITIAL_ZOOM)
+                    (3035 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
@@ -788,12 +765,12 @@ screen galaxy_map(from_event=False):
             textbutton "●":
 
                 xpos int(
-                    (10200 / MAP_INITIAL_ZOOM)
+                    (7792 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
                 ypos int(
-                    (7000 / MAP_INITIAL_ZOOM)
+                    (3770 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
@@ -815,12 +792,12 @@ screen galaxy_map(from_event=False):
             textbutton "●":
 
                 xpos int(
-                    (9800 / MAP_INITIAL_ZOOM)
+                    (9686 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
                 ypos int(
-                    (7600 / MAP_INITIAL_ZOOM)
+                    (3886 / MAP_INITIAL_ZOOM)
                     * map_zoom
                 )
 
@@ -856,4 +833,4 @@ screen galaxy_map(from_event=False):
     # TOP BAR
     # ========================================================
 
-    use topbar
+    use eos_statbar

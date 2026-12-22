@@ -39,7 +39,26 @@ init python:
 
         codex_current = key
 
-        renpy.show_screen("codex_popup")
+        ## Clear any map hover highlight. The codex reader is a full-screen modal
+        ## that covers the map, so the region's "unhovered" never fires; without
+        ## this, the clicked nation stays glowing when you return. Resetting here
+        ## means closing the codex drops you back on the clean base map.
+        for _v in ("map_suzerain_hovered", "map_eternal_star_hovered",
+                   "map_caetzar_hovered", "map_veiden_hovered",
+                   "map_fespia_hovered", "map_kammaria_hovered",
+                   "map_zereck_hovered", "map_grand_derubian_hovered",
+                   "map_srta_hovered"):
+            setattr(store, _v, False)
+
+        ## New UI codex reader (eos_entry). codex_current stays set so the
+        ## galaxy map still knows which region's entry is open.
+        entry = CODEX.get(key, {})
+        renpy.show_screen(
+            "eos_entry",
+            title=entry.get("name", ""),
+            subtitle=entry.get("title", ""),
+            body=codex_markup(entry.get("text", "")),
+        )
         renpy.restart_interaction()
 
     def codex_hide_hover_tooltip():

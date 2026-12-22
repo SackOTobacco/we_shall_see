@@ -71,7 +71,7 @@ default events_completed_this_turn = 0
 
 default map_x = -8400
 default map_y = -4800
-default map_zoom = 5.5
+default map_zoom = 0.711111   ## fixed fit-to-width (2560 / 3600); map no longer zooms
 
 default active_event = True
 default current_event = "reception_001"

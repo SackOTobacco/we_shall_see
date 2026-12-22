@@ -6,22 +6,29 @@ screen codex_popup():
     zorder 300
     modal True
 
+    ## dim the scene behind the codex (teal, matches the other menus)
+    add Solid("#0C2A2D73")
+
     frame:
 
-        xalign 0.5
-        yalign 0.08
+        background Frame("gui/overlay/eos_box_dark.png", 0, 0)
 
-        xsize 700
-        ysize 850
+        xalign 0.5
+        yalign 0.1
+
+        xsize 820
+        ysize 880
+
+        padding (56, 48)
 
         has vbox
 
-        text CODEX[codex_current]["name"] size 40
+        text CODEX[codex_current]["name"] style "eos_heading" size 50
 
         if "title" in CODEX[codex_current]:
-            text CODEX[codex_current]["title"] size 22
+            text CODEX[codex_current]["title"] style "eos_text" size 28 color "#E0A84A"
 
-        null height 20
+        null height 24
 
         # The viewport's native wheel handling is disabled below to avoid it
         # competing with these animated, accumulated wheel steps.
@@ -34,9 +41,13 @@ screen codex_popup():
             draggable True
             mousewheel False
 
-            ymaximum 650
+            ymaximum 600
 
-            text codex_markup(CODEX[codex_current]["text"])
+            text codex_markup(CODEX[codex_current]["text"]) style "eos_text" size 34
+
+        null height 20
 
         textbutton "Close":
+            style "eosg_mid_button"
+            text_style "eosg_word"
             action Hide("codex_popup")
