@@ -4,12 +4,14 @@
 
 ## The init offset statement causes the initialization statements in this file
 ## to run before init statements in any other file.
+## OVERRIDE ORDER: init offset -2 (lowest). Base GUI/theme config: resolution,
+## colors, fonts. See the override table in README.md.
 init offset = -2
 
 ## Calling gui.init resets the styles to sensible default values, and sets the
 ## width and height of the game.
 init python:
-    gui.init(2560, 1440)
+    gui.init(3840, 2160)
 
 ## Enable checks for invalid or unstable properties in screens or transforms
 define config.check_conflicting_properties = True
@@ -66,22 +68,22 @@ define gui.name_text_font = "DejaVuSans.ttf"
 define gui.interface_text_font = "DejaVuSans.ttf"
 
 ## The size of normal dialogue text.
-define gui.text_size = 44
+define gui.text_size = 66
 
 ## The size of character names.
-define gui.name_text_size = 60
+define gui.name_text_size = 90
 
 ## The size of text in the game's user interface.
-define gui.interface_text_size = 44
+define gui.interface_text_size = 66
 
 ## The size of labels in the game's user interface.
-define gui.label_text_size = 48
+define gui.label_text_size = 72
 
 ## The size of text on the notify screen.
-define gui.notify_text_size = 32
+define gui.notify_text_size = 48
 
 ## The size of the game's title.
-define gui.title_text_size = 100
+define gui.title_text_size = 150
 
 
 ## Main and Game Menus #########################################################
@@ -97,7 +99,7 @@ define gui.game_menu_background = "gui/game_menu.png"
 ## time.
 
 ## The height of the textbox containing dialogue.
-define gui.textbox_height = 430
+define gui.textbox_height = 645
 
 ## The placement of the textbox vertically on the screen. 0.0 is the top, 0.5 is
 ## center, and 1.0 is the bottom.
@@ -106,7 +108,7 @@ define gui.textbox_yalign = 1.0
 
 ## The placement of the speaking character's name, relative to the textbox.
 ## These can be a whole number of pixels from the left or top, or 0.5 to center.
-define gui.name_xpos = 480
+define gui.name_xpos = 720
 define gui.name_ypos = 0
 
 ## The horizontal alignment of the character's name. This can be 0.0 for left-
@@ -130,11 +132,11 @@ define gui.namebox_tile = False
 ## The placement of dialogue relative to the textbox. These can be a whole
 ## number of pixels relative to the left or top side of the textbox, or 0.5 to
 ## center.
-define gui.dialogue_xpos = 536
-define gui.dialogue_ypos = 100
+define gui.dialogue_xpos = 804
+define gui.dialogue_ypos = 150
 
 ## The maximum width of dialogue text, in pixels.
-define gui.dialogue_width = 1740
+define gui.dialogue_width = 2610
 
 ## The horizontal alignment of the dialogue text. This can be 0.0 for left-
 ## aligned, 0.5 for centered, and 1.0 for right-aligned.
@@ -189,7 +191,7 @@ define gui.confirm_button_text_xalign = 0.5
 define gui.page_button_borders = Borders(20, 8, 20, 8)
 
 define gui.quick_button_borders = Borders(20, 8, 20, 0)
-define gui.quick_button_text_size = 28
+define gui.quick_button_text_size = 42
 define gui.quick_button_text_idle_color = gui.idle_small_color
 define gui.quick_button_text_selected_color = gui.accent_color
 
@@ -204,7 +206,7 @@ define gui.quick_button_text_selected_color = gui.accent_color
 ##
 ## Choice buttons are used in the in-game menus.
 
-define gui.choice_button_width = 1580
+define gui.choice_button_width = 2370
 define gui.choice_button_height = None
 define gui.choice_button_tile = False
 define gui.choice_button_borders = Borders(200, 10, 200, 10)
@@ -223,10 +225,10 @@ define gui.choice_button_text_insensitive_color = '#8888887f'
 ## image files in gui/button, like the other kinds of buttons.
 
 ## The save slot button.
-define gui.slot_button_width = 552
-define gui.slot_button_height = 412
+define gui.slot_button_width = 828
+define gui.slot_button_height = 618
 define gui.slot_button_borders = Borders(20, 20, 20, 20)
-define gui.slot_button_text_size = 28
+define gui.slot_button_text_size = 42
 define gui.slot_button_text_xalign = 0.5
 define gui.slot_button_text_idle_color = gui.idle_small_color
 define gui.slot_button_text_selected_idle_color = gui.selected_color
@@ -248,22 +250,22 @@ define gui.file_slot_rows = 2
 
 ## The position of the left side of the navigation buttons, relative to the left
 ## side of the screen.
-define gui.navigation_xpos = 80
+define gui.navigation_xpos = 120
 
 ## The vertical position of the skip indicator.
-define gui.skip_ypos = 20
+define gui.skip_ypos = 30
 
 ## The vertical position of the notify screen.
-define gui.notify_ypos = 90
+define gui.notify_ypos = 135
 
 ## The spacing between menu choices.
-define gui.choice_spacing = 44
+define gui.choice_spacing = 66
 
 ## Buttons in the navigation section of the main and game menus.
-define gui.navigation_spacing = 8
+define gui.navigation_spacing = 12
 
 ## Controls the amount of spacing between preferences.
-define gui.pref_spacing = 20
+define gui.pref_spacing = 30
 
 ## Controls the amount of spacing between preference buttons.
 define gui.pref_button_spacing = 0
@@ -272,7 +274,7 @@ define gui.pref_button_spacing = 0
 define gui.page_spacing = 0
 
 ## The spacing between file slots.
-define gui.slot_spacing = 20
+define gui.slot_spacing = 30
 
 ## The position of the main menu text.
 define gui.main_menu_text_xalign = 1.0
@@ -308,9 +310,9 @@ define gui.frame_tile = False
 
 ## The height of horizontal bars, scrollbars, and sliders. The width of vertical
 ## bars, scrollbars, and sliders.
-define gui.bar_size = 50
-define gui.scrollbar_size = 24
-define gui.slider_size = 50
+define gui.bar_size = 75
+define gui.scrollbar_size = 36
+define gui.slider_size = 75
 
 ## True if bar images should be tiled. False if they should be linearly scaled.
 define gui.bar_tile = False
@@ -341,22 +343,22 @@ define config.history_length = 250
 
 ## The height of a history screen entry, or None to make the height variable at
 ## the cost of performance.
-define gui.history_height = 280
+define gui.history_height = 420
 
 ## Additional space to add between history screen entries.
 define gui.history_spacing = 0
 
 ## The position, width, and alignment of the label giving the name of the
 ## speaking character.
-define gui.history_name_xpos = 310
+define gui.history_name_xpos = 465
 define gui.history_name_ypos = 0
-define gui.history_name_width = 310
+define gui.history_name_width = 465
 define gui.history_name_xalign = 1.0
 
 ## The position, width, and alignment of the dialogue text.
-define gui.history_text_xpos = 340
-define gui.history_text_ypos = 4
-define gui.history_text_width = 1480
+define gui.history_text_xpos = 510
+define gui.history_text_ypos = 6
+define gui.history_text_width = 2220
 define gui.history_text_xalign = 0.0
 
 
@@ -373,34 +375,34 @@ define gui.nvl_list_length = 6
 
 ## The height of an NVL-mode entry. Set this to None to have the entries
 ## dynamically adjust height.
-define gui.nvl_height = 230
+define gui.nvl_height = 345
 
 ## The spacing between NVL-mode entries when gui.nvl_height is None, and between
 ## NVL-mode entries and an NVL-mode menu.
-define gui.nvl_spacing = 20
+define gui.nvl_spacing = 30
 
 ## The position, width, and alignment of the label giving the name of the
 ## speaking character.
-define gui.nvl_name_xpos = 860
+define gui.nvl_name_xpos = 1290
 define gui.nvl_name_ypos = 0
-define gui.nvl_name_width = 300
+define gui.nvl_name_width = 450
 define gui.nvl_name_xalign = 1.0
 
 ## The position, width, and alignment of the dialogue text.
-define gui.nvl_text_xpos = 900
-define gui.nvl_text_ypos = 16
-define gui.nvl_text_width = 1180
+define gui.nvl_text_xpos = 1350
+define gui.nvl_text_ypos = 24
+define gui.nvl_text_width = 1770
 define gui.nvl_text_xalign = 0.0
 
 ## The position, width, and alignment of nvl_thought text (the text said by the
 ## nvl_narrator character.)
-define gui.nvl_thought_xpos = 480
+define gui.nvl_thought_xpos = 720
 define gui.nvl_thought_ypos = 0
-define gui.nvl_thought_width = 1560
+define gui.nvl_thought_width = 2340
 define gui.nvl_thought_xalign = 0.0
 
 ## The position of nvl menu_buttons.
-define gui.nvl_button_xpos = 900
+define gui.nvl_button_xpos = 1350
 define gui.nvl_button_xalign = 0.0
 
 

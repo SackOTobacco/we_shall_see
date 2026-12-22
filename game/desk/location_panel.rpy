@@ -19,11 +19,11 @@ screen location_panel(location, from_event=False):
 
         xalign 0.5
         yalign 0.5
-        spacing 34
+        spacing 51
 
-        text CODEX[location]["name"] style "eos_heading" size 56 xalign 0.5
+        text CODEX[location]["name"] style "eos_heading" size 84 xalign 0.5
 
-        null height 20
+        null height 30
 
         if location == "isa_bellmare" and active_event and from_event:
 

@@ -1,27 +1,46 @@
-## Empire of Suzerain GUI (2560x1440)
+## Empire of Suzerain GUI (3840x2160)
 ## Drop into game/. "init offset" makes these screens override the stock ones,
 ## so you do not delete anything. Remove this file to go back.
 ## The title screen is separate: title_screen.rpy.
 
+## OVERRIDE ORDER: init offset 2. LIVE copy of say / choice / quick_menu / game_menu /
+## save / load / preferences / history / confirm (wins over screens.rpy). See README.md table.
 init offset = 2
 
 ## Player-adjustable dialogue text size (set in Preferences, persists across sessions).
-default persistent.eos_text_size = 38
+default persistent.eos_text_size = 57
+
+init python:
+    ## resolution migrated 2560->3840 (x1.5); bump a dialogue size saved at the old scale
+    if persistent.eos_text_size and persistent.eos_text_size < 42:
+        persistent.eos_text_size = 57
+
+    ## Resolution-independent art helpers. They read each asset's real pixel size,
+    ## so a fullscreen/band image always fits the current screen - no matter the
+    ## game resolution or whether the art has been re-exported larger yet.
+    def eos_cover(img):
+        ## scale a (16:9) fullscreen image to fill the whole screen
+        w, h = renpy.image_size(img)
+        return Transform(img, zoom=config.screen_width / float(w))
+    def eos_band(img):
+        ## full-width bottom band: fit to screen width, pinned to the bottom edge
+        w, h = renpy.image_size(img)
+        return Transform(img, zoom=config.screen_width / float(w), anchor=(0.0, 1.0), pos=(0, config.screen_height))
 
 ## Center all dialogue/narration in the eos say box. These gui.dialogue_* values
 ## leak onto the "what" text via the character, so the default left-aligned ones
-## (xpos 536, text_align 0.0) pushed short lines to the lower-left. Centering them
+## (xpos 804, text_align 0.0) pushed short lines to the lower-left. Centering them
 ## here makes every line uniform, short or long, bare narration or spoken.
-define gui.dialogue_xpos = 430       ## (2560 - 1700) / 2, so the 1700-wide block is centered
+define gui.dialogue_xpos = 645       ## (2560 - 1700) / 2, so the 1700-wide block is centered
 define gui.dialogue_ypos = 0
-define gui.dialogue_width = 1700
+define gui.dialogue_width = 2550
 define gui.dialogue_text_xalign = 0.5
 
 ## ---------- styles ----------
 style eosg_word is default:
     font "fonts/Cinzel-Medium.ttf"
-    size 35
-    kerning 4
+    size 53
+    kerning 6
     xalign 0.5
     yalign 0.5
     text_align 0.5
@@ -34,52 +53,52 @@ style eosg_word is default:
     selected_outlines [(3, "#08191B", 0, 0)]
 
 style eosg_word_big is eosg_word:
-    size 38
+    size 57
 
 style eosg_word_small is eosg_word:
-    size 28
+    size 42
 
 style eosg_button is default:
     background None
     hover_background Frame("gui/button/hover_highlight.png", 0, 0)
     selected_background Frame("gui/button/hover_highlight.png", 0, 0)
-    padding (48, 10)
+    padding (72, 15)
 
 style eosg_mid_button is eosg_button:
     xalign 0.5
 
 style eos_text is default:
     font "fonts/CrimsonText-Regular.ttf"
-    size 40
+    size 60
     color "#FBEBCB"
 
 style eos_heading is eos_text:
     font "fonts/Cinzel-Bold.ttf"
-    size 90
-    kerning 8
+    size 135
+    kerning 12
 
 style eos_who is eos_heading:
-    size 48
-    kerning 5
+    size 72
+    kerning 8
     color "#E0A84A"
     xalign 0.5
 
 style eos_what is eos_text:
-    size 38
+    size 57
     xalign 0.5
-    xmaximum 1700
+    xmaximum 2550
     text_align 0.5
 
 ## ---------- dialogue ----------
 screen say(who, what):
-    add "gui/overlay/eos_dialogue.png" ypos 1000
+    add eos_band("gui/overlay/eos_dialogue.png")
 
     vbox:
-        xpos 1280
+        xpos 1920
         xanchor 0.5
-        ypos 1375
+        ypos 2063
         yanchor 1.0
-        spacing 16
+        spacing 24
 
         if who is not None:
             text who id "who" style "eos_who"
@@ -87,7 +106,7 @@ screen say(who, what):
         window:
             id "window"
             style "eos_say_window"
-            text what id "what" style "eos_what" size (persistent.eos_text_size or 38)
+            text what id "what" style "eos_what" size (persistent.eos_text_size or 57)
 
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
@@ -110,7 +129,7 @@ screen quick_menu():
             ## In dialogue the text box sits at the bottom, so move this bar to
             ## the top; otherwise keep it at the bottom.
             ypos (36 if renpy.get_screen("say") else 1372)
-            spacing 8
+            spacing 12
             style_prefix "eos_quick"
             textbutton _("Back") action Rollback()
             textbutton _("History") action ShowMenu("history")
@@ -120,9 +139,9 @@ screen quick_menu():
             textbutton _("Prefs") action ShowMenu("preferences")
 
 style eos_quick_button is eosg_button:
-    padding (30, 6)
+    padding (45, 9)
 style eos_quick_button_text is eosg_word_small:
-    size 26
+    size 39
 
 ## ---------- choices ----------
 screen choice(items):
@@ -130,7 +149,7 @@ screen choice(items):
         style "eos_choice_box"
         vbox:
             xfill True
-            spacing 36
+            spacing 54
             for i in items:
                 textbutton i.caption action i.action style "eosg_mid_button" text_style "eosg_word_big"
 
@@ -138,25 +157,25 @@ style eos_choice_box is default:
     background Frame("gui/overlay/eos_box.png", 0, 0)
     xalign 0.5
     yalign 0.4
-    xsize 1400
-    padding (60, 60, 60, 90)
+    xsize 2100
+    padding (90, 90, 90, 135)
 
 ## ---------- game menu frame: save, load, preferences, history, about ----------
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
     if main_menu:
-        add "gui/main_menu.png"
+        add eos_cover("gui/main_menu.png")
     else:
-        add "gui/game_menu.png"
+        add eos_cover("gui/game_menu.png")
 
     ## 60% teal (55% behind save slots)
     add Solid("#0C2A2D8C" if title in (_("Save"), _("Load")) else "#0C2A2D99")
 
-    text title style "eos_heading" xalign 0.5 ypos 130
+    text title style "eos_heading" xalign 0.5 ypos 195
 
     fixed:
-        xpos 400
-        ypos 290
-        xysize (1760, 940)
+        xpos 600
+        ypos 435
+        xysize (2640, 1410)
 
         if scroll:
             viewport:
@@ -173,8 +192,8 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     hbox:
         xalign 0.5
-        ypos 1320
-        spacing 20
+        ypos 1980
+        spacing 30
         style_prefix "eos_tab"
         textbutton _("History") action ShowMenu("history")
         if not main_menu:
@@ -192,9 +211,9 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
         key "game_menu" action ShowMenu("main_menu")
 
 style eos_tab_button is eosg_button:
-    padding (36, 10)
+    padding (54, 15)
 style eos_tab_button_text is eosg_word:
-    size 32
+    size 48
 
 ## ---------- save and load ----------
 screen save():
@@ -209,10 +228,10 @@ screen file_slots(title):
     use game_menu(title):
         vbox:
             xalign 0.5
-            spacing 30
+            spacing 45
 
             grid 3 2:
-                spacing 60
+                spacing 90
                 for i in range(6):
                     $ slot = i + 1
                     button:
@@ -220,12 +239,12 @@ screen file_slots(title):
                         action FileAction(slot)
                         key "save_delete" action FileDelete(slot)
                         vbox:
-                            xsize 512
-                            spacing 14
+                            xsize 768
+                            spacing 21
                             fixed:
-                                xysize (512, 288)
+                                xysize (768, 432)
                                 add Solid("#0C2A2D80")
-                                add Transform(FileScreenshot(slot), size=(512, 288))
+                                add Transform(FileScreenshot(slot), size=(768, 432))
                             text FileTime(slot, format=_("{#file_time}%d %b, %H:%M"), empty=_("Empty slot")) style "eosg_slot_text"
 
             hbox:
@@ -242,10 +261,10 @@ style eosg_slot_text is eosg_word_small:
     yalign 0.0
 
 style eos_slot is default:
-    xysize (532, 352)
+    xysize (798, 528)
     background None
     hover_background Solid("#E0A84A55")
-    padding (10, 10)
+    padding (15, 15)
 
 ## ---------- preferences ----------
 screen preferences():
@@ -253,7 +272,7 @@ screen preferences():
     use game_menu(_("Preferences")):
         vbox:
             xalign 0.5
-            spacing 40
+            spacing 60
 
             for label, value in [(_("Music"), Preference("music volume")),
                                  (_("Sound"), Preference("sound volume")),
@@ -265,7 +284,7 @@ screen preferences():
 
             hbox:
                 text _("Text size") style "eos_label"
-                bar value FieldValue(persistent, "eos_text_size", 28, offset=28, step=2, force_step=True) style "eos_slider"
+                bar value FieldValue(persistent, "eos_text_size", 42, offset=42, step=3, force_step=True) style "eos_slider"
 
             if renpy.variant("pc") or renpy.variant("web"):
                 hbox:
@@ -279,13 +298,13 @@ screen preferences():
                 textbutton _("All text") action Preference("skip", "all") style "eosg_button" text_style "eosg_word"
 
 style eos_label is eosg_word:
-    xsize 460
+    xsize 690
     xalign 0.0
     text_align 0.0
 
 style eos_slider is default:
-    xsize 600
-    ysize 30
+    xsize 900
+    ysize 45
     yalign 0.5
     left_bar Frame("gui/slider/eos_bar_full.png", 4, 0)
     right_bar Frame("gui/slider/eos_bar_empty.png", 4, 0)
@@ -296,22 +315,22 @@ style eos_slider is default:
 screen history():
     tag menu
     predict False
-    use game_menu(_("History"), scroll="viewport", yinitial=1.0, spacing=50):
+    use game_menu(_("History"), scroll="viewport", yinitial=1.0, spacing=75):
         for h in _history_list:
             hbox:
-                spacing 40
+                spacing 60
                 text (renpy.filter_text_tags(h.who, allow=set()) if h.who else "") style "eos_hist_who" substitute False
                 text renpy.filter_text_tags(h.what, allow=set()) style "eos_hist_what" substitute False
         if not _history_list:
             text _("Nothing has been said yet.") style "eos_text" xalign 0.5
 
 style eos_hist_who is eos_who:
-    size 36
-    xsize 420
+    size 54
+    xsize 630
     xalign 0.0
 
 style eos_hist_what is eos_text:
-    xsize 1240
+    xsize 1860
 
 ## ---------- confirm (quit, overwrite, delete) ----------
 screen confirm(message, yes_action, no_action):
@@ -321,11 +340,11 @@ screen confirm(message, yes_action, no_action):
 
     vbox:
         align (0.5, 0.5)
-        spacing 70
-        text _(message) style "eos_heading" size 60 xalign 0.5 xmaximum 1800 text_align 0.5
+        spacing 105
+        text _(message) style "eos_heading" size 90 xalign 0.5 xmaximum 2700 text_align 0.5
         hbox:
             xalign 0.5
-            spacing 180
+            spacing 270
             textbutton _("Yes") action yes_action style "eosg_button" text_style "eosg_word_big"
             textbutton _("No") action no_action style "eosg_button" text_style "eosg_word_big"
 
@@ -345,17 +364,17 @@ screen eos_statbar():
     zorder 50
     add "gui/overlay/eos_topbar.png"
     hbox:
-        xpos 150
-        ypos 28
+        xpos 225
+        ypos 42
         for label, var, icon in eos_stats:
             fixed:
-                xysize (496, 96)
+                xysize (744, 144)
                 add "gui/icons/%s.png" % icon zoom 0.7 yalign 0.5
-                text label style "eos_stat_label" xpos 90 ypos 6
-                text str(getattr(store, var, "?")) style "eos_text" xpos 90 ypos 40 substitute False
+                text label style "eos_stat_label" xpos 135 ypos 9
+                text str(getattr(store, var, "?")) style "eos_text" xpos 135 ypos 60 substitute False
 
 style eos_stat_label is eos_who:
-    size 24
+    size 36
     xalign 0.0
 
 ## ---------- event popup ----------
@@ -367,10 +386,10 @@ screen eos_event(title, body, items):
         style "eos_event_box"
         vbox:
             xfill True
-            spacing 34
-            text title style "eos_heading" size 64 xalign 0.5
+            spacing 51
+            text title style "eos_heading" size 96 xalign 0.5
             text body style "eos_what"
-            null height 40
+            null height 60
             for caption, act in items:
                 textbutton caption action act style "eosg_mid_button" text_style "eosg_word_big"
 
@@ -378,8 +397,8 @@ style eos_event_box is default:
     background Frame("gui/overlay/eos_box_dark.png", 0, 0)
     xalign 0.5
     yalign 0.5
-    xsize 1700
-    padding (50, 70, 50, 110)
+    xsize 2550
+    padding (75, 105, 75, 165)
 
 ## ---------- codex ----------
 ## entries = {"People": [("The Chancellor", "Keeper of the Seal", "Text")], ...}
@@ -388,18 +407,18 @@ screen eos_codex(entries):
     default tab = list(entries)[0]
     default pick = 0
 
-    add "gui/game_menu.png"
+    add eos_cover("gui/game_menu.png")
     add Solid("#0C2A2D73")
-    text _("Codex") style "eos_heading" xalign 0.5 ypos 130
+    text _("Codex") style "eos_heading" xalign 0.5 ypos 195
 
     frame:
         style "eos_codex_side"
         vbox:
             xfill True
-            spacing 30
+            spacing 45
             for name in entries:
                 textbutton name action [SetScreenVariable("tab", name), SetScreenVariable("pick", 0)] selected (tab == name) style "eosg_mid_button" text_style "eosg_word"
-            null height 40
+            null height 60
             for n, item in enumerate(entries[tab]):
                 textbutton item[0] action SetScreenVariable("pick", n) selected (pick == n) style "eosg_mid_button" text_style "eosg_word_small"
 
@@ -407,22 +426,22 @@ screen eos_codex(entries):
         style "eos_codex_page"
         if entries[tab]:
             vbox:
-                spacing 24
-                text entries[tab][pick][0] style "eos_heading" size 56
+                spacing 36
+                text entries[tab][pick][0] style "eos_heading" size 84
                 text entries[tab][pick][1] style "eos_text" color "#E0A84A"
-                null height 20
-                text entries[tab][pick][2] style "eos_text" xsize 1240
+                null height 30
+                text entries[tab][pick][2] style "eos_text" xsize 1860
 
-    textbutton _("Return") action Return() style "eosg_mid_button" text_style "eosg_word" ypos 1320
+    textbutton _("Return") action Return() style "eosg_mid_button" text_style "eosg_word" ypos 1980
 
 style eos_codex_side is default:
     background Frame("gui/overlay/eos_box.png", 0, 0)
-    pos (320, 320)
-    xysize (460, 900)
-    padding (20, 40)
+    pos (480, 480)
+    xysize (690, 1350)
+    padding (30, 60)
 
 style eos_codex_page is default:
     background Frame("gui/overlay/eos_box_dark.png", 0, 0)
-    pos (832, 320)
-    xysize (1408, 900)
-    padding (80, 60)
+    pos (1248, 480)
+    xysize (2112, 1350)
+    padding (120, 90)

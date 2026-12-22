@@ -16,19 +16,19 @@ screen codex_popup():
         xalign 0.5
         yalign 0.1
 
-        xsize 820
-        ysize 880
+        xsize 1230
+        ysize 1320
 
-        padding (56, 48)
+        padding (84, 72)
 
         has vbox
 
-        text CODEX[codex_current]["name"] style "eos_heading" size 50
+        text CODEX[codex_current]["name"] style "eos_heading" size 75
 
         if "title" in CODEX[codex_current]:
-            text CODEX[codex_current]["title"] style "eos_text" size 28 color "#E0A84A"
+            text CODEX[codex_current]["title"] style "eos_text" size 42 color "#E0A84A"
 
-        null height 24
+        null height 36
 
         # The viewport's native wheel handling is disabled below to avoid it
         # competing with these animated, accumulated wheel steps.
@@ -41,11 +41,11 @@ screen codex_popup():
             draggable True
             mousewheel False
 
-            ymaximum 600
+            ymaximum 900
 
-            text codex_markup(CODEX[codex_current]["text"]) style "eos_text" size 34
+            text codex_markup(CODEX[codex_current]["text"]) style "eos_text" size 51
 
-        null height 20
+        null height 30
 
         textbutton "Close":
             style "eosg_mid_button"

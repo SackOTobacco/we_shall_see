@@ -6,55 +6,57 @@ default eos_menu_open = False
 screen main_menu():
     tag menu
 
-    add "gui/main_menu.png"
+    add eos_cover("gui/main_menu.png")
 
-    ## TEST: one spinning galaxy on the title screen (remove when confirmed)
-    add eos_spin_view("kamm_emp", 900) pos (1280, 780)
-
-    text "Empire of Suzerain" style "eos_title" xpos 1280 ypos 296 anchor (0.5, 0.5)
+    text "Empire of Suzerain" style "eos_title" xpos 1920 ypos 444 anchor (0.5, 0.5)
 
     if not eos_menu_open:
-        add "gui/overlay/title_bottom_fade.png" ypos 992
-        text "Click anywhere to start" style "eos_prompt" xpos 1280 ypos 1279 anchor (0.5, 0.5)
+        add eos_band("gui/overlay/title_bottom_fade.png")
+        text "Click anywhere to start" style "eos_prompt" xpos 1920 ypos 1919 anchor (0.5, 0.5)
         button:
-            xysize (2560, 1440)
+            xysize (3840, 2160)
             background None
             action SetVariable("eos_menu_open", True)
         key "K_RETURN" action SetVariable("eos_menu_open", True)
         key "K_SPACE" action SetVariable("eos_menu_open", True)
 
     else:
-        add "gui/overlay/menu_box.png" pos (960, 972)
-        textbutton "Start" style "eos_button" text_style "eos_word" ypos 1031 action Start()
-        textbutton "Load" style "eos_button" text_style "eos_word" ypos 1092 action ShowMenu("load")
-        textbutton "Preferences" style "eos_button" text_style "eos_word" ypos 1153 action ShowMenu("preferences")
-        textbutton "About" style "eos_button" text_style "eos_word" ypos 1214 action ShowMenu("about")
-        textbutton "Quit" style "eos_button" text_style "eos_word" ypos 1274 action Quit(confirm=False)
+        ## menu layout driven by shared constants, so the panel always frames the buttons
+        $ _mcx = 1920                 ## button column centre
+        $ _mtop = 1547                ## first button (centre)
+        $ _mstep = 91                 ## row spacing
+        $ _mcy = _mtop + _mstep * 2   ## centre of the 5-row stack
+        add Transform("gui/overlay/menu_box.png", xysize=(1040, _mstep * 5 + 170), anchor=(0.5, 0.5), pos=(_mcx, _mcy))
+        textbutton "Start" style "eos_button" text_style "eos_word" ypos _mtop action Start()
+        textbutton "Load" style "eos_button" text_style "eos_word" ypos (_mtop + _mstep) action ShowMenu("load")
+        textbutton "Preferences" style "eos_button" text_style "eos_word" ypos (_mtop + _mstep * 2) action ShowMenu("preferences")
+        textbutton "About" style "eos_button" text_style "eos_word" ypos (_mtop + _mstep * 3) action ShowMenu("about")
+        textbutton "Quit" style "eos_button" text_style "eos_word" ypos (_mtop + _mstep * 4) action Quit(confirm=False)
 
 style eos_title is default:
     font "fonts/Cinzel-Bold.ttf"
-    size 115
-    kerning 10
+    size 173
+    kerning 15
     color "#FBEBCB"
 
 style eos_prompt is default:
     font "fonts/Cinzel-Medium.ttf"
-    size 48
-    kerning 6
+    size 72
+    kerning 9
     color "#FBEBCB"
 
 style eos_button is default:
-    xpos 1280
+    xpos 1920
     xanchor 0.5
     yanchor 0.5
-    xysize (560, 60)
+    xysize (840, 90)
     background None
     hover_background Frame("gui/button/hover_highlight.png", 0, 0)
 
 style eos_word is default:
     font "fonts/Cinzel-Medium.ttf"
-    size 35
-    kerning 5
+    size 53
+    kerning 8
     xalign 0.5
     yalign 0.5
     idle_color "#FBEBCB"

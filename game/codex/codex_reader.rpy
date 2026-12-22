@@ -1,6 +1,7 @@
 ## Codex entry popup. Needs eos_gui.rpy.
 ##   show screen eos_entry("Holy Empire of Caetzar", "Theocratic Oligarchy", body_text)
 
+## OVERRIDE ORDER: init offset 10 (highest). Codex reader + link style. See README.md table.
 init offset = 10                        ## wins over the default link style
 
 style hyperlink_text:
@@ -16,29 +17,29 @@ screen eos_entry(title, subtitle, body):
 
     vbox:
         xalign 0.5
-        ypos 80
-        spacing 8
-        text "[title!q]" style "eos_heading" size 60 xalign 0.5 xmaximum 1900 text_align 0.5
+        ypos 120
+        spacing 12
+        text "[title!q]" style "eos_heading" size 90 xalign 0.5 xmaximum 2850 text_align 0.5
         text "[subtitle!q]" style "eos_text" color "#E0A84A" xalign 0.5
 
     viewport id "eos_entry_vp":
-        pos (630, 290)
-        xysize (1300, 940)
+        pos (945, 435)
+        xysize (1950, 1410)
         mousewheel True
         draggable True
-        text body style "eos_what" xsize 1280 text_align 0.0
+        text body style "eos_what" xsize 1920 text_align 0.0
 
     vbar value YScrollValue("eos_entry_vp"):
-        pos (1970, 290)
-        xysize (8, 940)
+        pos (2955, 435)
+        xysize (12, 1410)
         base_bar Solid("#FBEBCB33")
-        thumb Solid("#E0A84A", xsize=8, ysize=90)
+        thumb Solid("#E0A84A", xsize=12, ysize=135)
         unscrollable "hide"
 
     textbutton "Close":
         style "eosg_button"
         text_style "eosg_word_big"
         xalign 0.5
-        ypos 1290
+        ypos 1935
         action Hide("eos_entry")
     key "game_menu" action Hide("eos_entry")
