@@ -363,19 +363,40 @@ define eos_stats = [
 
 screen eos_statbar():
     zorder 50
-    add "gui/overlay/eos_topbar.png"
-    hbox:
-        xpos 225
-        ypos 42
-        for label, var, icon in eos_stats:
-            fixed:
-                xysize (744, 144)
-                add "gui/icons/%s.png" % icon zoom 0.7 yalign 0.5
-                text label style "eos_stat_label" xpos 135 ypos 9
-                text str(getattr(store, var, "?")) style "eos_text" xpos 135 ypos 60 substitute False
+    ## the whole bar is an Information Box card, reusing the component's frame
+    ## styles (eos_info_edge = gilt border, eos_info_fill = teal). DRY: the box
+    ## and the bar share one card look; change gui.info_* once, both follow.
+    frame:
+        style "eos_info_edge"
+        xfill True
+        frame:
+            style "eos_statbar_fill"
+            xfill True
+            hbox:
+                xpos 222
+                for label, var, icon in eos_stats:
+                    fixed:
+                        xysize (744, 144)
+                        add "gui/icons/%s.png" % icon zoom 0.7 yalign 0.5
+                        text label style "eos_stat_label" xpos 135 ypos 9
+                        text str(getattr(store, var, "?")) style "eos_stat_value" xpos 135 ypos 54 substitute False
 
-style eos_stat_label is eos_who:
+## reuse the info-box teal fill; only the bar's vertical padding differs
+style eos_statbar_fill is eos_info_fill:
+    padding (0, 18)
+
+## stat bar uses the Information Box design tokens (one system everywhere):
+## labels = section-label (Cinzel Medium caps, gilt), values = content (Crimson, ivory)
+style eos_stat_label is default:
+    font "fonts/Cinzel-Medium.ttf"
     size 36
+    kerning 8
+    color gui.info_border
+    xalign 0.0
+style eos_stat_value is default:
+    font "fonts/CrimsonText-Regular.ttf"
+    size 51
+    color gui.info_ink
     xalign 0.0
 
 ## ---------- event popup ----------

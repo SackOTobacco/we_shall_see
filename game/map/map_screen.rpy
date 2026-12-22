@@ -111,60 +111,7 @@ screen galaxy_map(from_event=False):
         action Return("back")
 
 
-## Reusable focus-mode preview: a galaxy's 3D spin, large, in the top-left corner,
-## with its name. One component, used anywhere a galaxy is "in focus" (the map's
-## hover, and reusable elsewhere). Spin direction/speed come from eos_spin_view
-## (eos_spin_reverse), so it matches however that galaxy spins on the map.
-screen eos_focus_preview(gkey, width=960, spin_pos=(525, 510)):
-    if gkey and eos_spin_frames(gkey) > 0:
-        add eos_spin_view(gkey, width) pos spin_pos
-        text "[eos_gmap_regions[gkey][0]!q]" style "eos_gm_name" xpos 90 ypos 105
-
-
-## ---------- styles (no box, border or glow on words) ----------
-style eos_gm_bottom is default:
-    font "fonts/Cinzel-Bold.ttf"
-    size 87
-    color "#FBEBCB"
-style eos_gm_name is default:
-    font "fonts/Cinzel-Bold.ttf"
-    size 84
-    color "#FBEBCB"
-style eos_gm_gov is default:
-    font "fonts/CrimsonText-Regular.ttf"
-    size 56
-    color "#E0A84A"
-style eos_gm_fact_l is default:
-    font "fonts/CrimsonText-Regular.ttf"
-    size 53
-    color "#FBEBCB"
-style eos_gm_fact_v is default:
-    font "fonts/CrimsonText-Regular.ttf"
-    size 53
-    color "#E0A84A"
-style eos_gm_enter is default:
-    font "fonts/Cinzel-Medium.ttf"
-    size 53
-    kerning 5
-    color "#E0A84A"
-style eos_gm_ledger_head is default:
-    font "fonts/Cinzel-Bold.ttf"
-    size 45
-    kerning 5
-    color "#E0A84A"
-style eos_gm_ledger_name is default:
-    font "fonts/Cinzel-Medium.ttf"
-    size 50
-    color "#FBEBCB"
-style eos_gm_kind is default:
-    font "fonts/CrimsonText-Regular.ttf"
-    size 47
-    italic True
-    color "#FBEBCB"
-style eos_gm_label is default:
-    font "fonts/Cinzel-Medium.ttf"
-    size 44
-    color "#E0A84A"
+## ---------- map controls (Back / zoom buttons) ----------
 style eos_gm_back is default:
     background None
 style eos_gm_back_text is default:
