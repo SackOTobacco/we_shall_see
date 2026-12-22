@@ -8,14 +8,16 @@
 define EOS_MAP_W = 3840
 define EOS_MAP_H = 2160
 define EOS_MAP_MINZ = 1.0        ## 1.0 = whole painted map fills the screen
-define EOS_MAP_MAXZ = 4.0        ## one galaxy roughly fills the screen
+define EOS_MAP_MAXZ = 4.4        ## one galaxy roughly fills the screen
 define EOS_MAP_WHEEL = 1.12      ## zoom factor per wheel notch
+define EOS_MAP_SPIN_TURN = 12.0  ## seconds per galaxy rotation on the map (bigger = slower)
+define EOS_MAP_SPIN_SCALE = 1.5  ## size multiplier for each spinning galaxy
 
 ## semantic-zoom crossfade band: painted map below FADE0, dip through black at
 ## FADEMID, 3D galaxies (gui/gmap/galaxies.png, aligned to the base) above FADE1.
-define EOS_MAP_FADE0 = 2.18
-define EOS_MAP_FADEMID = 2.56
-define EOS_MAP_FADE1 = 2.94
+define EOS_MAP_FADE0 = 1.69
+define EOS_MAP_FADEMID = 1.79
+define EOS_MAP_FADE1 = 3.40
 
 init python:
     ## All zoom/pan state + math in one place (DRY). The screen is a thin shell.
@@ -84,6 +86,13 @@ screen galaxy_map(from_event=False):
                 add Transform("gui/gmap/base.png", zoom=ms.zoom, alpha=eos_paint_alpha(ms.zoom))
             if eos_galaxies_alpha(ms.zoom) > 0.0:
                 add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
+                ## live turntables for galaxies that have one, over their still, fading
+                ## in with the galaxy layer. The spin is built at a fixed width (cached
+                ## once, so its rotation stays continuous) and the zoom is applied as an
+                ## outer Transform. 3D-on-demand; proximity + 6-budget comes next.
+                for _gk, _gd in eos_spin_layout.items():
+                    if eos_has_spin(_gk):
+                        add Transform(eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
 
     ## mouse wheel = zoom toward the cursor
     key "mousedown_4" action Function(ms.wheel, EOS_MAP_WHEEL)

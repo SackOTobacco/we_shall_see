@@ -11,6 +11,10 @@ define config.framerate = 120
 define eos_spin_reverse = {"suzerain", "holy"}
 
 init python:
+    ## cheap "does this galaxy have a turntable?" check (one loadable, not a full count)
+    def eos_has_spin(key):
+        return renpy.loadable("gui/gmap/spin/%s/f_0001.webp" % key)
+
     ## how many frames a galaxy has (0 = not rendered yet -> stays static in field.png)
     def eos_spin_frames(key):
         n = 0
