@@ -156,10 +156,6 @@ screen galaxy_map(from_event=False):
                     $ _kmask = eos_known_mask()
                     if _kmask is not None:
                         add Transform(AlphaMask("gui/atlas/map_known.png", _kmask), zoom=ms.zoom, alpha=_pa)
-                    ## hover: dim the rest, relight the hovered territory
-                    if hov is not None and is_known(hov) and eos_has_mask(hov):
-                        add Solid("#00000073")
-                        add Transform(AlphaMask("gui/atlas/map_known.png", "gui/atlas/mask_%s.png" % hov), zoom=ms.zoom)
                 if eos_galaxies_alpha(ms.zoom) > 0.0:
                     add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
                     ## live turntables for galaxies that have one, over their still, fading
@@ -222,7 +218,7 @@ screen galaxy_map(from_event=False):
     ## hover info panel: reuse the Information Box, pinned bottom-left (fixed)
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
         $ _hi = eos_gmap_info[hov]
-        use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(gui.info_margin, config.screen_height), side="right")
+        use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(gui.info_margin, int(config.screen_height * 0.62)), side="right")
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
     $ _a0 = eos_atlas_title_alpha(ms.zoom)
