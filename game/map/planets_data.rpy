@@ -49,18 +49,34 @@ init python:
         cy = gd[1] + (py - EOS_SPIN_FRAME_H / 2.0) * s
         return (cx, cy)
 
-    ## Which planet-bearing galaxy (if any) the canvas point (cx, cy) falls on --
-    ## used to freeze the hovered galaxy's spin. Nearest centre wins on overlap.
+    ## Is canvas point (cx, cy) on the galaxy's VISIBLE swirl? Tests the baked
+    ## frame-0 alpha silhouette (galaxy_hit_data.rpy), not the frame rectangle, so
+    ## the empty margins around the swirl (and the gaps between galaxies) don't count.
+    def eos_on_galaxy(gk, cx, cy):
+        hd = EOS_GALAXY_HIT.get(gk)
+        gd = eos_spin_layout.get(gk)
+        if not hd or not gd:
+            return False
+        width = gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE
+        s = width / hd["fw"]                       # uniform canvas->frame scale
+        px = (cx - gd[0]) / s + hd["fw"] / 2.0      # mouse in frame pixels
+        py = (cy - gd[1]) / s + hd["fh"] / 2.0
+        if px < 0 or py < 0 or px >= hd["fw"] or py >= hd["fh"]:
+            return False
+        gx = int(px / hd["fw"] * EOS_GALAXY_HIT_GW)
+        gy = int(py / hd["fh"] * EOS_GALAXY_HIT_GH)
+        if gx < 0 or gx >= EOS_GALAXY_HIT_GW or gy < 0 or gy >= EOS_GALAXY_HIT_GH:
+            return False
+        return (hd["rows"][gy] >> gx) & 1 == 1
+
+    ## Which planet-bearing galaxy (if any) the mouse is over -- used to freeze its
+    ## spin. Tests the actual swirl (alpha); nearest centre wins on overlap.
     def eos_galaxy_at(cx, cy):
         best = None
         bestd = 1e18
         for gk in EOS_PLANETS:
-            gd = eos_spin_layout.get(gk)
-            if not gd:
-                continue
-            w = gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE
-            h = w * (EOS_SPIN_FRAME_H / EOS_SPIN_FRAME_W)
-            if abs(cx - gd[0]) <= w / 2.0 and abs(cy - gd[1]) <= h / 2.0:
+            if eos_on_galaxy(gk, cx, cy):
+                gd = eos_spin_layout[gk]
                 d = (cx - gd[0]) ** 2 + (cy - gd[1]) ** 2
                 if d < bestd:
                     bestd = d
