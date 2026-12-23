@@ -95,6 +95,14 @@ init python:
         a = (EOS_MAP_FADEMID - z) / (EOS_MAP_FADEMID - EOS_MAP_MINZ)
         return max(0.0, min(1.0, a))
 
+## galaxy-name labels ease in/out (same feel as the zoom/paint crossfades)
+transform eos_names_fade:
+    on show:
+        alpha 0.0
+        easein 0.3 alpha 1.0
+    on hide:
+        easeout 0.3 alpha 0.0
+
 screen galaxy_map(from_event=False):
     modal True
     zorder 200
@@ -149,20 +157,24 @@ screen galaxy_map(from_event=False):
                             add Transform(eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
 
                 ## galaxy name labels, PINNED TO THE MAP (inside the viewport, scaled
-                ## coords) so they pan/zoom with the galaxies. Shown only while moving.
-                if eos_paint_alpha(ms.zoom) > 0.0 and _names_on:
-                    for _ck in eos_charted:
-                        if _ck in eos_spin_layout and _ck in eos_gmap_regions:
-                            $ _cg = eos_spin_layout[_ck]
-                            $ _clbl = _ck.upper().replace("_", " ")
-                            vbox:
-                                pos (int(_cg[0] * ms.zoom), int((_cg[1] - _cg[2] * 0.55 - 70) * ms.zoom))
-                                xanchor 0.5
-                                yanchor 1.0
-                                spacing 2
-                                at Transform(alpha=eos_paint_alpha(ms.zoom))
-                                text "[_clbl]" style "eos_galaxy_label"
-                                text "\u25c6" size 22 color "#E0A84A" xalign 0.5 outlines [(3, "#08191B", 0, 0)]
+                ## coords) so they pan/zoom with the galaxies. They ease in while
+                ## moving and ease out 0.3s after the last move, and also fade with
+                ## the zoom band -- the same crossfade feel as the rest of the map.
+                showif eos_paint_alpha(ms.zoom) > 0.0 and _names_on:
+                    fixed:
+                        at eos_names_fade
+                        for _ck in eos_charted:
+                            if _ck in eos_spin_layout and _ck in eos_gmap_regions:
+                                $ _cg = eos_spin_layout[_ck]
+                                $ _clbl = _ck.upper().replace("_", " ")
+                                vbox:
+                                    pos (int(_cg[0] * ms.zoom), int((_cg[1] - _cg[2] - 36) * ms.zoom))
+                                    xanchor 0.5
+                                    yanchor 1.0
+                                    spacing 4
+                                    at Transform(alpha=eos_paint_alpha(ms.zoom))
+                                    text "[_clbl]" style "eos_galaxy_label" xalign 0.5
+                                    text "\u25c6" size 22 color "#E0A84A" xalign 0.5 outlines [(3, "#08191B", 0, 0)]
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
     $ _a0 = eos_atlas_title_alpha(ms.zoom)
