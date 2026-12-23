@@ -156,11 +156,10 @@ screen galaxy_map(from_event=False):
                     $ _kmask = eos_known_mask()
                     if _kmask is not None:
                         add Transform(AlphaMask("gui/atlas/map_known.png", _kmask), zoom=ms.zoom, alpha=_pa)
-                    ## hover: dim the rest, relight the hovered territory + a gilt glow
+                    ## hover: dim the rest, relight the hovered territory
                     if hov is not None and is_known(hov) and eos_has_mask(hov):
                         add Solid("#00000073")
                         add Transform(AlphaMask("gui/atlas/map_known.png", "gui/atlas/mask_%s.png" % hov), zoom=ms.zoom)
-                        add Transform(AlphaMask(Solid("#E0A84A"), "gui/atlas/mask_%s.png" % hov), zoom=ms.zoom, alpha=0.18)
                 if eos_galaxies_alpha(ms.zoom) > 0.0:
                     add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
                     ## live turntables for galaxies that have one, over their still, fading
@@ -220,13 +219,10 @@ screen galaxy_map(from_event=False):
                                 unhovered SetScreenVariable("hov", None)
                                 action NullAction()
 
-    ## hover info panel: reuse the Information Box, beside the hovered galaxy
+    ## hover info panel: reuse the Information Box, pinned top-right (fixed)
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
         $ _hi = eos_gmap_info[hov]
-        $ _hc = eos_region_center.get(hov, (1920, 1080))
-        $ _sp = ms.screen_pos(_hc[0], _hc[1])
-        $ _hside = "left" if _sp[0] > config.screen_width / 2 else "right"
-        use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(int(_sp[0]), int(_sp[1])), side=_hside)
+        use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(config.screen_width - gui.info_margin, gui.info_margin + 260), side="left")
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
     $ _a0 = eos_atlas_title_alpha(ms.zoom)
