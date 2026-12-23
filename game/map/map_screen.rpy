@@ -219,10 +219,10 @@ screen galaxy_map(from_event=False):
                                 unhovered SetScreenVariable("hov", None)
                                 action NullAction()
 
-    ## hover info panel: reuse the Information Box, pinned top-right (fixed)
+    ## hover info panel: reuse the Information Box, pinned bottom-left (fixed)
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
         $ _hi = eos_gmap_info[hov]
-        use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(config.screen_width - gui.info_margin, gui.info_margin + 260), side="left")
+        use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(gui.info_margin, config.screen_height), side="right")
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
     $ _a0 = eos_atlas_title_alpha(ms.zoom)
