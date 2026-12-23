@@ -80,8 +80,16 @@ init python:
             z = (EOS_MAP_W * 0.8) / sprite if sprite > 0 else EOS_MAP_MAXZ
             z = max(EOS_MAP_FADE1 + 0.3, min(EOS_MAP_MAXZ, z))
             self.zoom = z
-            self.xadj.value = max(0.0, min(EOS_MAP_W * z - self._vw(), cx * z - self._vw() / 2.0))
-            self.yadj.value = max(0.0, min(EOS_MAP_H * z - self._vh(), cy * z - self._vh() / 2.0))
+            ## scroll is in SCALED (canvas*zoom) px. Set the adjustment RANGE to the
+            ## new zoom's scrollable size FIRST -- otherwise assigning a big value is
+            ## clamped against the previous (smaller) range and snaps to a corner,
+            ## since the viewport has not re-rendered the new range yet.
+            xr = max(0.0, EOS_MAP_W * z - self._vw())
+            yr = max(0.0, EOS_MAP_H * z - self._vh())
+            self.xadj.range = xr
+            self.yadj.range = yr
+            self.xadj.value = max(0.0, min(xr, cx * z - self._vw() / 2.0))
+            self.yadj.value = max(0.0, min(yr, cy * z - self._vh() / 2.0))
             self.names_until = renpy.get_game_runtime() + EOS_NAMES_HOLD
             renpy.restart_interaction()
 
