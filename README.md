@@ -7,7 +7,7 @@ A Ren'Py political-strategy visual novel (project folder `we_shall_see`, game ti
 - Ren'Py SDK lives at `/Applications/renpy-8.5.3-sdk/`.
 - Launch: `/Applications/renpy-8.5.3-sdk/renpy.sh "<abs path>/we_shall_see"`. The game opens a window and keeps running until closed (exit 0 is a normal quit, not an error).
 - Lint before launching: `renpy.sh "<path>" lint`. Treat anything with "error"/"exception" as fatal. Known-harmless lint output: the several "non-ASCII characters in filename" notices (character/background art with accented names), and two "define already defined" notices for `gui.dialogue_width` / `gui.dialogue_text_xalign` (set in `shell/gui.rpy`, overridden by `shell/gui_pack.rpy`; the gui_pack values win).
-- Resolution is **2560 x 1440** (`gui.init` in `shell/gui.rpy`). All screen coordinates assume this.
+- Resolution is **3840 x 2160** (`gui.init(3840, 2160)` in `shell/gui.rpy`). All screen coordinates assume this. The visual spec was drawn on a **2560 x 1440** canvas, so many hardcoded sizes are the spec value x1.5 (the `gui.info_*` design tokens in `ui/info_box.rpy` document this explicitly).
 - Fonts in `game/fonts/`: `Cinzel-Bold.ttf`, `Cinzel-Medium.ttf` (headings, UI), `CrimsonText-Regular.ttf` (body). Colors: ivory `#FBEBCB`, gilt `#E0A84A`, teal frame base `#0C2A2D`, dark ink on paper `#2A170C`.
 
 ## Directory map
@@ -33,10 +33,10 @@ game/
     location_panel.rpy   the on-map location popup ("Review Matters" etc.)
     location_popups.rpy  themed location info panel + action menu (eos_loc_panel / eos_loc_menu)
   map/
-    map_screen.rpy    THE LIVE galaxy map (screen galaxy_map): spinning galaxies + hover info + eos_focus_preview
+    map_screen.rpy    THE LIVE galaxy map (screen galaxy_map): zoom/pan + semantic-zoom crossfade (see Galaxy map)
     spin_engine.rpy   spinning-galaxy engine: DynamicDisplayable turntable loop (see Spinning galaxies)
     spin_layout.rpy   EOS_SPIN_WIDTH + the 45-galaxy map position/size dict
-    regions_data.rpy  data for the galaxy map (eos_gmap_regions / eos_gmap_info; see Galaxy map)
+    regions_data.rpy  data for the galaxy map (eos_charted + eos_gmap_regions / eos_gmap_info; see Galaxy map)
   codex/
     codex_data.rpy    the CODEX dict (all entries) + codex_markup()
     codex_actions.rpy codex_link(), the hyperlink handlers, tooltip
@@ -48,13 +48,18 @@ game/
     _source/          plain-text writing drafts (*_source.txt), not loaded by Ren'Py
   systems/            DORMANT, pending retirement (Phase 4)
     map.rpy           old world-map map, now screen galaxy_map_worldmap; also holds dead MAP_* consts + map_*_hovered
-  ui/                 DORMANT, pending retirement (Phase 4)
-    empire_overview.rpy  old overview screen (desk replaced it)
-    navigation.rpy       old side nav (Empire/Overview/Codex)
-    topbar.rpy           old emoji stat bar (replaced by eos_statbar)
-    codex_screen.rpy     dead codex_popup screen + still-live `default codex_current`
+  ui/                 MOSTLY DORMANT (Phase 4) -- EXCEPT info_box.rpy, which is LIVE
+    info_box.rpy         LIVE: the reusable Information Box card (screen info_box) + the
+                         gui.info_* design tokens that the atlas chrome and others read
+    empire_overview.rpy  [dormant] old overview screen (desk replaced it)
+    navigation.rpy       [dormant] old side nav (Empire/Overview/Codex)
+    topbar.rpy           [dormant] old emoji stat bar (replaced by eos_statbar)
+    codex_screen.rpy     [dormant] dead codex_popup screen + still-live `default codex_current`
   gui/                 UI art. gui/gmap/ live map tiles + gui/gmap/spin/ turntable frames,
-                       gui/desk/ papers, gui/icons/ stat icons, gui/map/ dormant worldmap glow+hitmask
+                       gui/atlas/ map markers/planets/fog, gui/desk/ papers, gui/icons/ stat icons,
+                       gui/overlay/ dialogue band, gui/map/ dormant worldmap glow+hitmask.
+                       gui/bar, gui/button, gui/slider, gui/scrollbar = stock Ren'Py GUI art;
+                       gui/phone/ = the stock Ren'Py mobile-variant set (unused on desktop).
   images/              backgrounds, character art, world_map* (dormant worldmap art)
   fonts/               Cinzel + Crimson Text
 tools/                 eos_remap.py + regions.csv (map region remap helper, not loaded)
@@ -123,20 +128,20 @@ Key state lives in `core/variables.rpy`: `current_turn` (1), `max_turns` (12), `
 
 - `eos_statbar`: the painted top bar. Its `eos_stats` list maps label -> **real variable name** -> icon file. It currently reads `treasury`, `imperial_majesty`, `popularity`, `military`, `current_turn`. If you add a stat, add a row here and a 96px icon in `gui/icons/`. A `?` on screen means the variable name is wrong.
 - `say`/`choice`: dialogue and menus. The `say` screen anchors the text block bottom-center above the quick menu and wraps at `xmaximum 1700`; the narrator is italic (`core/characters.rpy` defines `n = CodexNarrator(None, what_italic=True)`).
-  - **Dialogue text size** is player-adjustable: a "Text size" slider in Preferences drives `persistent.eos_text_size` (default `38`, range 28-56), and the `say` screen renders `what` at `size (persistent.eos_text_size or 38)`. To change the default or range, edit `default persistent.eos_text_size` and the `FieldValue(...)` in the preferences screen (both in `shell/gui_pack.rpy`). The speaker-name size is `size` in `style eos_who`. The teal band behind the text is `gui/overlay/eos_dialogue.png` (2560x576, a transparent-to-teal `#0C2A2D` gradient); repaint that file to recolor or resize the band.
+  - **Dialogue text size** is player-adjustable: a "Text size" slider in Preferences drives `persistent.eos_text_size` (default `38`, range 28-56), and the `say` screen renders `what` at `size (persistent.eos_text_size or 38)`. To change the default or range, edit `default persistent.eos_text_size` and the `FieldValue(...)` in the preferences screen (both in `shell/gui_pack.rpy`). The speaker-name size is `size` in `style eos_who`. The teal band behind the text is `gui/overlay/eos_dialogue.png` (2560x440, a transparent-to-teal `#0C2A2D` gradient); repaint that file to recolor or resize the band.
 - `game_menu` frame, `save`/`load` (3x2 slots), `preferences`, `history`, `confirm`: all styled here. The in-game menu background is `gui/game_menu.png`.
 - `eos_codex` and `eos_event`: extra screens the pack provides; `eos_event` is unused.
 
 ## Galaxy map
 
-The **live** map is `map/map_screen.rpy`, `screen galaxy_map(from_event=False)`. It draws the painted field (`gui/gmap/base.png`), then layers a **spinning turntable over every galaxy** (see Spinning galaxies), then hover behaviour on top:
+The **live** map is `map/map_screen.rpy`, `screen galaxy_map(from_event=False)`. It is a **zoom/pan map with a semantic-zoom crossfade**: zoomed out you see the painted chart; zoom in and the paint dissolves (through a dip to black) into a layer of 3D galaxies with live spinning turntables. There is no hover-dim behaviour or `eos_focus_preview` any more; both were removed in this rewrite. All the tuning constants and math live at the top of the file and in one `EosMapState` class (the screen itself is a thin shell).
 
-- For each galaxy in `eos_spin_layout`, `eos_spin_view(key, rad * EOS_SPIN_WIDTH)` is added at the galaxy's `(cx, cy)`, so each one loops in place at its map size. A galaxy with no rendered frames is skipped (no static fallback layer any more).
-- **Hover** a galaxy: the screen dims (`Solid("#00000073")`), the hovered galaxy redraws lit (`gui/gmap/<key>_hover.png`), and `use eos_focus_preview(hov)` shows that galaxy's spin **large in the top-left corner** with its name. Hit areas are invisible imagebuttons masked by `gui/gmap/<key>_hit.png`.
-- When the hovered galaxy has an `eos_gmap_info` entry, an info block, a world ledger (lower-left), and clickable world pips fade in; hovering a pip or ledger row gilts that world. Data is `eos_gmap_regions` (name + position) and `eos_gmap_info` (government, facts, worlds) in `map/regions_data.rpy`.
-- The screen returns `"back"`, a galaxy key, or `("world", galaxy, index)`, but **current callers ignore the return** (the map just closes), so clicks are hover-only for now. Wiring planet-click destinations is open work.
-
-`screen eos_focus_preview(gkey, width=640, spin_pos=(350, 340))` (same file) is the **reusable focus-mode component**: a galaxy's spin, large, with its name. It is used by the map's hover and can be reused anywhere a galaxy is "in focus". Spin direction and speed come from `eos_spin_view`, so the preview always matches how that galaxy spins on the map.
+- **Constants** (edit these to tune): `EOS_MAP_W`/`EOS_MAP_H` = 3840x2160 (the base image = the screen at zoom 1.0), `EOS_MAP_MINZ` 0.8 / `EOS_MAP_MAXZ` 6.1 (zoom clamp), `EOS_MAP_WHEEL` 1.12 (zoom per wheel notch), `EOS_MAP_SPIN_TURN` 12.0 (seconds per galaxy rotation on the map), `EOS_MAP_SPIN_SCALE` 1.5. The crossfade band is `EOS_MAP_FADE0` 1.69 -> `EOS_MAP_FADEMID` 1.79 (full black dip) -> `EOS_MAP_FADE1` 3.40.
+- **`EosMapState`** holds all zoom/pan state and math: `zoom`, the `xadj`/`yadj` viewport adjustments, `set_zoom(nz, at)` (zooms while keeping the map point under `at` fixed, used for cursor-anchored wheel zoom), `wheel()`/`button_zoom()`, `focused()` (the galaxy nearest screen centre), and `screen_pos()` (map pixel -> screen px). Any pan/drag/zoom sets `names_until` so galaxy name labels show for 0.3s after the last move, then hide.
+- **Layers** (all inside a `draggable` viewport): the painted chart `gui/gmap/base.png` at `eos_paint_alpha(zoom)`, then `gui/gmap/galaxies.png` (the aligned 3D render) at `eos_galaxies_alpha(zoom)`, then for each galaxy in `eos_spin_layout` with rendered frames, `eos_spin_view(...)` turntables fade in with the galaxy layer. The three `eos_*_alpha(z)` functions are the pure opacity ladder.
+- **Chrome:** a top-centre atlas title ("THE CELESTIAL ATLAS") fades out as you zoom in (`eos_atlas_title_alpha`), the "N GALAXIES / N CHARTED" counter is **derived** from `len(eos_spin_layout)` and `len(eos_charted)`, a focused-galaxy title fades in at fade1 (name + government from `eos_gmap_info`), a top-left **breadcrumb** (`ATLAS` -> `ATLAS > GALAXY`), a right-edge **zoom slider** with a position diamond, and a Back / "Return to Event" button.
+- **Data:** `eos_gmap_regions` (name + top-left position) and `eos_gmap_info` (government, facts, worlds) in `map/regions_data.rpy`; the same file defines `eos_charted`, the set of galaxies that show a name label and count as charted. Styles (`eos_atlas_title/sub/counts`, `eos_galaxy_label`, `eos_breadcrumb`, `eos_gm_back`) are at the bottom of `map_screen.rpy` and read the `gui.info_*` palette from `ui/info_box.rpy`.
+- The screen returns only `"back"` for now; clicking a galaxy or world does nothing yet (wiring destinations is open work).
 
 **Dormant old map.** The previous fixed `world_map.png` nine-region map was retired by **renaming** it (the init-offset gotcha above): it now lives in `systems/map.rpy` as `screen galaxy_map_worldmap` and is not called. Its glow/hitmask art (`images/world_map_*`) and `map_zoom` pinning in `core/variables.rpy` remain but are inert. (Phase 4 retires this file; see Dormant.)
 
@@ -144,9 +149,9 @@ The **live** map is `map/map_screen.rpy`, `screen galaxy_map(from_event=False)`.
 
 Galaxies turn on the map with a pre-rendered **turntable**: a frame sequence per galaxy, rendered in Blender, played as a loop. Engine is `map/spin_engine.rpy`; layout is `map/spin_layout.rpy`.
 
-- **Art:** `game/gui/gmap/spin/<key>/f_0001.webp ..` (frames are **800x400**, galaxy centered). `eos_spin_frames(key)` counts them (0 = not rendered -> galaxy is skipped on the map).
+- **Art:** `game/gui/gmap/spin/<key>/f_0001.webp ..` (galaxy centered; the currently installed frames are **1920x960** after the native-res re-render, but the engine reads each galaxy's real frame size so any resolution works). `eos_spin_frames(key)` counts them (0 = not rendered -> galaxy is skipped on the map).
 - **Playback:** `_EosSpinLoop` is a `DynamicDisplayable` callable that picks the frame from elapsed time, so it keeps turning on its own: `f = int((st / turn_time) * n)`, negated if the galaxy is in `eos_spin_reverse`, then frame `i = f % n + 1`; it asks for a redraw every `1.0 / draw_fps` s. Defaults `turn_time=6.0` (seconds per full rotation = speed) and `draw_fps=120`. `define config.framerate = 120` caps fps (a 60 Hz screen still shows 60). Distinct motion = frame_count / turn_time, so a smoother spin needs more rendered frames, not a code change.
-- **View:** `eos_spin_view(key, width, turn_time=6.0, draw_fps=120)` returns a cached `Transform` that scales the 800x400 frame to `width` (`zoom = width / 800`, anchor center), or `None` if the galaxy is not rendered.
+- **View:** `eos_spin_view(key, width, turn_time=6.0, draw_fps=120)` returns a cached `Transform` that scales the frame to `width` (`zoom = width / fw`, where `fw` is the galaxy's actual frame width read via `renpy.image_size(...)`, so it is size-agnostic; anchor center), or `None` if the galaxy is not rendered.
 - **Direction:** `define eos_spin_reverse = {"suzerain", "holy"}` — these spin the other way (arms trail the rotation). Add a key here to reverse it.
 - **Sizing:** `eos_spin_layout` maps `key -> (cx, cy, rad)`; on-screen width = `rad * EOS_SPIN_WIDTH` (`EOS_SPIN_WIDTH = 1.225`). The dict has all 45 galaxy slots; only the ones with rendered frames actually appear.
 - **Installed "hero" galaxies** (heavy renders, ~600 frames each for smooth close-up motion): `aeteran`, `balterland`, `holy`, `kamm_emp`, `suzerain`, plus `bathenian` (light). The full light set (72 frames each) is parked in `~/.Trash/eos_spin_light_removed/`; mixing light galaxies next to heroes reads as less smooth up close.
@@ -178,7 +183,7 @@ It orders source frames by the integer after `f_` (ignoring any `9.14.21 PM`-sty
 
 ## Conventions and tips
 
-- Code is grouped by feature (`core/`, `shell/`, `desk/`, `map/`, `codex/`, `events/`); `systems/` and `ui/` hold only dormant code awaiting Phase 4 retirement.
+- Code is grouped by feature (`core/`, `shell/`, `desk/`, `map/`, `codex/`, `events/`); `systems/` holds only dormant code awaiting Phase 4 retirement, and `ui/` is dormant too **except `ui/info_box.rpy`**, which is the live Information Box component.
 - Prefer changing **images over code** when the ask is cosmetic (the map swap kept all logic, only files changed). When you must change a screen, rename the old one rather than relying on override.
 - Keep the author's writing free of em dashes.
 - After edits, run `lint`, then launch, and verify the first run reaches the desk: title -> prologue -> map -> desk. After moving or renaming any `.rpy`, run `find game -name '*.rpyc' -delete` first.
