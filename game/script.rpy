@@ -1,7 +1,5 @@
 ﻿label start:
 
-    "Empire of Suzerain"
-
     call prologue_001
 
     call screen galaxy_map
