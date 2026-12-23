@@ -176,10 +176,13 @@ screen galaxy_map(from_event=False):
                     if _kmask is not None:
                         add Transform(AlphaMask("gui/atlas/map_known.png", _kmask), zoom=ms.zoom, alpha=_pa)
                 if eos_galaxies_alpha(ms.zoom) > 0.0:
-                    add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
-                    ## live turntables for galaxies that have one, over their still, fading
-                    ## in with the galaxy layer; spin built at a fixed width (continuous),
-                    ## zoom applied as an outer Transform. proximity + 6-budget comes next.
+                    ## NOTE: gui/gmap/galaxies.png (the old baked field, old base.png
+                    ## positions) is NO LONGER drawn -- it cannot be remapped to the new
+                    ## art, so it floated under the realigned spins. Only the aligned
+                    ## turntables show now (guide: "other galaxies are gone"). Re-bake
+                    ## the field at new-art coords later if a full still field is wanted.
+                    ## live turntables for galaxies that have one; spin built at a fixed
+                    ## width (continuous), zoom applied as an outer Transform.
                     for _gk, _gd in eos_spin_layout.items():
                         if eos_has_spin(_gk) and _gk not in EOS_HIDE_SPIN:
                             add Transform(eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
