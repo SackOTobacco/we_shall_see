@@ -11,6 +11,13 @@
 define EOS_FOG_SKY = "#050D0F"          ## flat sky background below the stars
 define EOS_REVEAL_TIME = 1.0            ## seconds for a region to fade in
 
+## shared starfield backdrop (dark-teal solid + tiny-star sky), reusable as a
+## scene image anywhere -- same look as the map's own backdrop layer.
+image bg eos_starfield = Composite(
+    (config.screen_width, config.screen_height),
+    (0, 0), Solid(EOS_FOG_SKY),
+    (0, 0), "gui/atlas/sky_stars.png")
+
 default known_regions = set(eos_charted)
 default reveal_t = {}                    ## key -> start runtime, only while revealing
 

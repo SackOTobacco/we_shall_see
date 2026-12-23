@@ -1,5 +1,8 @@
 label prologue_001:
 
+    scene bg eos_starfield
+    with fade
+
     menu:
         "Did you befriend Bourbon Landstrouss?"
 
