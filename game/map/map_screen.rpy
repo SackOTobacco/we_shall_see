@@ -233,7 +233,7 @@ screen galaxy_map(from_event=False):
                                 idle Null()
                                 hovered SetScreenVariable("hov", _hk)
                                 unhovered SetScreenVariable("hov", None)
-                                action NullAction()   ## click-to-enter disabled until layout is aligned
+                                action Function(ms.focus_galaxy, _hk)   ## enter the galaxy (layout remapped to new art)
 
     ## hover info panel: reuse the Information Box, pinned bottom-left (fixed)
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:

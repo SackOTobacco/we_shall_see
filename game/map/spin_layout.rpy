@@ -1,57 +1,59 @@
-## Galaxy positions + sizes on the rendered field (gui/gmap/field.png), taken from
-## the Blender full-map build script. key -> (cx, cy, rad) in 2560x1440 map space.
-## A galaxy appears spinning on the map when gui/gmap/spin/<key>/f_0001.webp exists;
-## otherwise it stays static in field.png. Render more galaxies to make them spin.
-##
-## On-screen: the spin frame (800x400) is centered at (cx, cy) and scaled to
-## width = rad * EOS_SPIN_WIDTH (see eos_galaxy_spin.rpy), matching the field art.
+## Galaxy positions + sizes, in NEW-ART map space (3840x2160, same space as the
+## fog territory art and the centre-pointers). key -> (cx, cy, rad).
+## REMAPPED to the new art: the 8 painted galaxies sit exactly on their artist
+## centre-pointer (eos_region_center / tools/center_pointers.py); the other 37 are
+## placed by an affine fit from those 8 anchors (old base.png layout is now ONLY a
+## background art layer -- no logic reads it). Sprite sizes scaled 0.82 to match.
+## A galaxy appears spinning when gui/gmap/spin/<key>/f_0001.webp exists; otherwise
+## it stays static. On-screen the spin frame is centered at (cx, cy) and scaled to
+## width = rad * EOS_SPIN_WIDTH (see eos_galaxy_spin.rpy).
 
 define EOS_SPIN_WIDTH = 1.225   ## rad * 2.45 (frame window) * 0.5 (5120->2560 field)
 
 define eos_spin_layout = {
-    "aeteran":     (795.6, 453.3, 210),
-    "zereck":      (1284.9, 352.9, 147.3),
-    "balterland":  (1602.0, 335.8, 223.95),
-    "braha":       (1601.4, 337.9, 67.2),
-    "korinth":     (1878.8, 300.6, 182.7),
-    "kamm_occ":    (1259.4, 652.8, 239.25),
-    "suzerain":    (1773.7, 624.1, 278.85),
-    "veiden":      (812.0, 721.7, 137.85),
-    "fespian":     (486.4, 866.5, 210.3),
-    "kamm_emp":    (1039.7, 968.3, 228.45),
-    "holy":        (1934.4, 1093.7, 379.05),
-    "orysseus":    (2093.4, 394.9, 174.45),
-    "eternal":     (2818.3, 571.3, 370.8),
-    "ventamis":    (2271.8, 687.0, 166.2),
-    "derubian":    (2505.9, 850.7, 107.25),
-    "lunar":       (3176.4, 1076.6, 317.25),
-    "sirby":       (3322.8, 1218.8, 132),
-    "machine":     (2606.4, 1107.8, 109.35),
-    "rosentine":   (2799.0, 1162.1, 125.4),
-    "fh":          (2780.0, 1228.2, 87.9),
-    "great_quinn": (2121.2, 1420.1, 213.3),
-    "srta":        (2720.5, 1404.0, 252),
-    "eil":         (3076.5, 1292.6, 81.6),
-    "marx":        (3252.1, 1281.9, 87.45),
-    "truest":      (3382.1, 1403.3, 110.1),
-    "rubano":      (3342.0, 1431.0, 115.05),
-    "small_navy":  (3428.2, 1401.5, 96.45),
-    "small_teal":  (3599.9, 1436.4, 74.7),
-    "yivovitza":   (3622.4, 1365.6, 71.4),
-    "spire":       (3572.9, 1277.4, 63.15),
-    "bathenian":   (3579.8, 1278.6, 103.5),
-    "yoddha":      (3329.9, 1505.0, 202.95),
-    "naitikata":   (3055.0, 1706.3, 227.25),
-    "unnat":       (2731.1, 1760.9, 219.9),
-    "skjolverd":   (2270.5, 1579.8, 207.45),
-    "pure":        (1454.0, 1662.3, 245.4),
-    "deonisia":    (1809.9, 1750.4, 199.2),
-    "veiden_col":  (2281.1, 1868.2, 260.25),
-    "cse":         (2277.6, 1867.9, 133.65),
-    "wealth":      (974.3, 1526.4, 257.4),
-    "independent": (621.1, 1360.8, 208.35),
-    "supreme":     (636.4, 1362.0, 107.7),
-    "bulgand":     (661.1, 1166.5, 115.05),
-    "unknown":     (920.9, 1187.4, 99),
-    "relka":       (970.2, 1205.5, 120),
+    "aeteran":     (1082.0, 598.0, 172.20),
+    "zereck":      (1405.3, 500.3, 120.79),
+    "balterland":  (1623.8, 455.6, 183.64),
+    "braha":       (1624.0, 457.6, 55.10),
+    "korinth":     (1808.9, 398.3, 149.81),
+    "kamm_occ":    (1472.1, 773.4, 196.19),
+    "suzerain":    (1853.0, 735.0, 228.66),
+    "veiden":      (1176.5, 876.8, 113.04),
+    "fespian":     (988.0, 1037.5, 172.45),
+    "kamm_emp":    (1450.0, 1130.0, 187.33),
+    "holy":        (2000.0, 1050.0, 310.82),
+    "orysseus":    (1986.7, 463.7, 143.05),
+    "eternal":     (2547.3, 556.1, 304.06),
+    "ventamis":    (2195.0, 710.9, 136.28),
+    "derubian":    (2406.2, 837.2, 87.94),
+    "lunar":       (2912.0, 990.0, 260.14),
+    "sirby":       (3085.8, 1094.2, 108.24),
+    "machine":     (2538.0, 1062.0, 89.67),
+    "rosentine":   (2672.0, 1099.0, 102.83),
+    "fh":          (2706.1, 1152.7, 72.08),
+    "great_quinn": (2296.2, 1386.7, 174.91),
+    "srta":        (2713.9, 1316.9, 206.64),
+    "eil":         (2933.1, 1183.5, 66.91),
+    "marx":        (3134.0, 1148.0, 71.71),
+    "truest":      (3179.7, 1255.3, 90.28),
+    "rubano":      (3159.3, 1284.0, 94.34),
+    "small_navy":  (3211.7, 1249.4, 79.09),
+    "small_teal":  (3342.5, 1265.1, 61.25),
+    "yivovitza":   (3338.3, 1199.1, 58.55),
+    "spire":       (3278.5, 1124.1, 51.78),
+    "bathenian":   (3283.7, 1124.5, 84.87),
+    "yoddha":      (3171.7, 1351.9, 166.42),
+    "naitikata":   (3035.0, 1559.0, 186.34),
+    "unnat":       (2822.3, 1638.1, 180.32),
+    "skjolverd":   (2446.6, 1517.1, 170.11),
+    "pure":        (1894.7, 1666.8, 201.23),
+    "deonisia":    (2170.4, 1713.5, 163.34),
+    "veiden_col":  (2535.6, 1776.5, 213.41),
+    "cse":         (2533.1, 1776.5, 109.59),
+    "wealth":      (1518.4, 1588.3, 211.07),
+    "independent": (1222.7, 1471.4, 170.85),
+    "supreme":     (1233.8, 1471.0, 88.31),
+    "bulgand":     (1196.0, 1292.3, 94.34),
+    "unknown":     (1384.9, 1287.2, 81.18),
+    "relka":       (1424.7, 1299.0, 98.40),
 }
