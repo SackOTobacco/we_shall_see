@@ -23,6 +23,7 @@ define EOS_MAP_FADE1 = 3.40
 define EOS_NAMES_HOLD = 3.0       ## seconds names stay visible after the last move
 define EOS_NAMES_FADE = 3.0       ## seconds names take to fade out after the hold
 define EOS_SHOW_BADGES = False    ## count badges hidden for now
+define EOS_FOCUS_TIME = 1.0       ## seconds to glide into a galaxy on click
 
 init python:
     ## All zoom/pan state + math in one place (DRY). The screen is a thin shell.
@@ -32,6 +33,7 @@ init python:
             self.names_until = 0.0          ## names show until this runtime (set on move)
             self.xadj = ui.adjustment(changed=self._moved)   ## viewport scroll (scaled px)
             self.yadj = ui.adjustment(changed=self._moved)
+            self.anim = None               ## active glide: (t0, dur, z0,z1, cx0,cy0, cx1,cy1)
 
         def _moved(self, value):
             ## any pan/drag/zoom bumps the hold window (names_until = end of the hold)
@@ -78,20 +80,43 @@ init python:
             ## clamped between the fade1 threshold and max zoom.
             sprite = scale * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE
             z = (EOS_MAP_W * 0.8) / sprite if sprite > 0 else EOS_MAP_MAXZ
-            z = max(EOS_MAP_FADE1 + 0.3, min(EOS_MAP_MAXZ, z))
+            z1 = max(EOS_MAP_FADE1 + 0.3, min(EOS_MAP_MAXZ, z))
+            ## glide there over EOS_FOCUS_TIME instead of snapping. We animate the
+            ## CANVAS centre point + zoom (not the scaled scroll px, which change with
+            ## zoom); tick_anim recomputes the scroll each frame from them.
+            z0 = self.zoom
+            ccx0 = (self.xadj.value + self._vw() / 2.0) / z0
+            ccy0 = (self.yadj.value + self._vh() / 2.0) / z0
+            self.anim = (renpy.get_game_runtime(), EOS_FOCUS_TIME, z0, z1,
+                         ccx0, ccy0, float(cx), float(cy))
+            self.names_until = renpy.get_game_runtime() + EOS_NAMES_HOLD + EOS_FOCUS_TIME
+            renpy.restart_interaction()
+
+        def _center_on(self, ccx, ccy, z):
+            ## place canvas point (ccx,ccy) at screen centre, at zoom z. Set the
+            ## adjustment RANGE first so a big value is not clamped to a stale range.
             self.zoom = z
-            ## scroll is in SCALED (canvas*zoom) px. Set the adjustment RANGE to the
-            ## new zoom's scrollable size FIRST -- otherwise assigning a big value is
-            ## clamped against the previous (smaller) range and snaps to a corner,
-            ## since the viewport has not re-rendered the new range yet.
             xr = max(0.0, EOS_MAP_W * z - self._vw())
             yr = max(0.0, EOS_MAP_H * z - self._vh())
             self.xadj.range = xr
             self.yadj.range = yr
-            self.xadj.value = max(0.0, min(xr, cx * z - self._vw() / 2.0))
-            self.yadj.value = max(0.0, min(yr, cy * z - self._vh() / 2.0))
-            self.names_until = renpy.get_game_runtime() + EOS_NAMES_HOLD
-            renpy.restart_interaction()
+            self.xadj.value = max(0.0, min(xr, ccx * z - self._vw() / 2.0))
+            self.yadj.value = max(0.0, min(yr, ccy * z - self._vh() / 2.0))
+
+        def tick_anim(self):
+            ## advance the focus glide; returns True while still animating.
+            if not self.anim:
+                return False
+            t0, dur, z0, z1, cx0, cy0, cx1, cy1 = self.anim
+            t = (renpy.get_game_runtime() - t0) / dur if dur > 0 else 1.0
+            done = t >= 1.0
+            t = max(0.0, min(1.0, t))
+            s = t * t * (3.0 - 2.0 * t)              ## smoothstep ease in/out
+            z = z0 * (z1 / z0) ** s                   ## geometric (even perceptual speed)
+            self._center_on(cx0 + (cx1 - cx0) * s, cy0 + (cy1 - cy0) * s, z)
+            if done:
+                self.anim = None
+            return not done
 
         def focused(self):
             ## the galaxy whose centre is nearest the screen centre (map pixels)
@@ -142,6 +167,12 @@ screen galaxy_map(from_event=False):
 
     add Solid(EOS_FOG_SKY)             ## flat sky background (dark teal-black)
     add "gui/atlas/sky_stars.png"      ## star sky, always visible under everything
+
+    ## advance the click-to-focus glide (updates ms.zoom/scroll); keep redrawing
+    ## while it runs. Must run before _cw/_ch and anything else that reads ms.zoom.
+    $ _focusing = ms.tick_anim()
+    if _focusing:
+        timer 0.016 repeat True action NullAction()
 
     ## galaxy names: full while moving + for EOS_NAMES_HOLD after the last move,
     ## then a graceful EOS_NAMES_FADE fade-out. Computed alpha (not showif) so a
