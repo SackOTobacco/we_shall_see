@@ -1,3 +1,9 @@
+## Charted galaxies: these show a name label at fade0 and count toward "CHARTED".
+## (Edit this set as more galaxies are discovered; the counter follows it.)
+define eos_charted = {"suzerain", "holy", "kamm_emp", "aeteran", "veiden",
+                     "eternal", "balterland", "bathenian", "zereck", "fespian",
+                     "korinth", "derubian"}
+
 ## region key: (name shown, top-left position)
 define eos_gmap_regions = {
     "aeteran": ("Kingdom of Aeteran", (414, 189)),

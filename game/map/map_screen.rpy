@@ -24,8 +24,13 @@ init python:
     class EosMapState(object):
         def __init__(self):
             self.zoom = EOS_MAP_MINZ
-            self.xadj = ui.adjustment()     ## viewport scroll, in scaled-map pixels
-            self.yadj = ui.adjustment()
+            self.names_until = 0.0          ## names show until this runtime (set on move)
+            self.xadj = ui.adjustment(changed=self._moved)   ## viewport scroll (scaled px)
+            self.yadj = ui.adjustment(changed=self._moved)
+
+        def _moved(self, value):
+            ## any pan/drag/zoom bumps the window: names stay for 0.3s after the last move
+            self.names_until = renpy.get_game_runtime() + 0.3
 
         def _vw(self):
             return float(config.screen_width)
@@ -48,6 +53,7 @@ init python:
             ny = (cy + oy0) * nz / z0 - cy
             self.xadj.value = max(0.0, min(EOS_MAP_W * nz - self._vw(), nx))
             self.yadj.value = max(0.0, min(EOS_MAP_H * nz - self._vh(), ny))
+            self.names_until = renpy.get_game_runtime() + 0.3
             renpy.restart_interaction()
 
         def wheel(self, factor):
@@ -67,6 +73,13 @@ init python:
                     bd, best = d, k
             return best
 
+        def screen_pos(self, cx, cy):
+            ## map pixel (cx, cy) -> on-screen position (handles the centred offset
+            ## used when zoomed out past fit). Used to place name labels in screen space.
+            offx = max(0.0, (self._vw() - EOS_MAP_W * self.zoom) / 2.0)
+            offy = max(0.0, (self._vh() - EOS_MAP_H * self.zoom) / 2.0)
+            return (cx * self.zoom - self.xadj.value + offx, cy * self.zoom - self.yadj.value + offy)
+
     ## zoom -> layer opacity (pure functions of zoom; the ladder lives here).
     def eos_paint_alpha(z):
         if z <= EOS_MAP_FADE0: return 1.0
@@ -76,6 +89,11 @@ init python:
         if z <= EOS_MAP_FADEMID: return 0.0
         if z >= EOS_MAP_FADE1: return 1.0
         return (z - EOS_MAP_FADEMID) / (EOS_MAP_FADE1 - EOS_MAP_FADEMID)
+    def eos_atlas_title_alpha(z):
+        ## title opacity moves parallel to zoom through fade0: opaque fully zoomed
+        ## out, fading as you zoom in, gone by the dip.
+        a = (EOS_MAP_FADEMID - z) / (EOS_MAP_FADEMID - EOS_MAP_MINZ)
+        return max(0.0, min(1.0, a))
 
 screen galaxy_map(from_event=False):
     modal True
@@ -83,6 +101,12 @@ screen galaxy_map(from_event=False):
     default ms = EosMapState()
 
     add Solid("#000000")               ## space backdrop (black margins when zoomed out)
+
+    ## galaxy names appear only while moving/dragging/zooming, then hide 0.3s after
+    $ _now = renpy.get_game_runtime()
+    $ _names_on = _now < ms.names_until
+    if _names_on:
+        timer (ms.names_until - _now) action NullAction()
 
     ## the zoomable/pannable map layer. The outer box is at least the screen size so
     ## that when zoomed out past fit (zoom < 1.0) the map centres instead of pinning
@@ -113,8 +137,24 @@ screen galaxy_map(from_event=False):
                         if eos_has_spin(_gk):
                             add Transform(eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
 
-    ## ---- fade0 atlas chrome: whole-atlas title + counts (fades out as you zoom in)
-    $ _a0 = eos_paint_alpha(ms.zoom)
+                ## galaxy name labels, PINNED TO THE MAP (inside the viewport, scaled
+                ## coords) so they pan/zoom with the galaxies. Shown only while moving.
+                if eos_paint_alpha(ms.zoom) > 0.0 and _names_on:
+                    for _ck in eos_charted:
+                        if _ck in eos_spin_layout and _ck in eos_gmap_regions:
+                            $ _cg = eos_spin_layout[_ck]
+                            $ _clbl = _ck.upper().replace("_", " ")
+                            vbox:
+                                pos (int(_cg[0] * ms.zoom), int((_cg[1] - _cg[2] * 0.55 - 70) * ms.zoom))
+                                xanchor 0.5
+                                yanchor 1.0
+                                spacing 2
+                                at Transform(alpha=eos_paint_alpha(ms.zoom))
+                                text "[_clbl]" style "eos_galaxy_label"
+                                text "\u25c6" size 22 color "#E0A84A" xalign 0.5 outlines [(3, "#08191B", 0, 0)]
+
+    ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
+    $ _a0 = eos_atlas_title_alpha(ms.zoom)
     if _a0 > 0.0:
         vbox:
             xalign 0.5
@@ -124,7 +164,7 @@ screen galaxy_map(from_event=False):
             text "THE CELESTIAL ATLAS" style "eos_atlas_title"
             add "gui/info_rule.png" xalign 0.5 zoom 2.4
             text "The Known Realms" style "eos_atlas_sub" xalign 0.5
-        text "45 GALAXIES \u00b7 12 CHARTED" style "eos_atlas_counts" xpos 3750 ypos 84 xanchor 1.0 at Transform(alpha=_a0)
+        text "[len(eos_spin_layout)] GALAXIES \u00b7 [len(eos_charted)] CHARTED" style "eos_atlas_counts" xpos 3750 ypos 84 xanchor 1.0 at Transform(alpha=_a0)
 
     ## ---- fade1 title: focused galaxy name + status (fades in as you zoom into it)
     $ _a1 = eos_galaxies_alpha(ms.zoom)
@@ -146,11 +186,24 @@ screen galaxy_map(from_event=False):
     key "mousedown_4" action Function(ms.wheel, EOS_MAP_WHEEL)
     key "mousedown_5" action Function(ms.wheel, 1.0 / EOS_MAP_WHEEL)
 
-    ## on-screen zoom controls (trackpad / controller friendly)
+    ## breadcrumb (top-left): ATLAS at fade0, ATLAS > GALAXY once zoomed into one
+    $ _lvl1 = eos_galaxies_alpha(ms.zoom) > 0.0
+    $ _bcg = ms.focused()
+    $ _bcrumb = "ATLAS" if not _lvl1 else ("ATLAS   ›   " + (eos_gmap_regions[_bcg][0].upper() if _bcg in eos_gmap_regions else _bcg.upper()))
+    text "[_bcrumb]" style "eos_breadcrumb" xpos 60 ypos 54
+
+    ## zoom slider (right edge): +  /  position diamond  /  -
     vbox:
-        xpos 48 ypos 300 spacing 18
-        textbutton "+" style "eos_gm_back" text_style "eos_gm_back_text" action Function(ms.button_zoom, 1.25)
-        textbutton "−" style "eos_gm_back" text_style "eos_gm_back_text" action Function(ms.button_zoom, 0.8)
+        xpos 3770 ypos 470
+        xanchor 0.5
+        spacing 20
+        textbutton "+" style "eos_gm_back" text_style "eos_gm_back_text" action Function(ms.button_zoom, 1.2)
+        fixed:
+            xysize (44, 620)
+            add Solid("#E0A84A99") xysize (4, 620) xalign 0.5
+            $ _zn = (ms.zoom - EOS_MAP_MINZ) / float(EOS_MAP_MAXZ - EOS_MAP_MINZ)
+            text "◆" size 30 color "#E0A84A" xalign 0.5 ypos int((1.0 - _zn) * 590) outlines [(3, "#08191B", 0, 0)]
+        textbutton "−" style "eos_gm_back" text_style "eos_gm_back_text" action Function(ms.button_zoom, 0.833)
 
     textbutton (_("Return to Event") if from_event else _("Back")):
         style "eos_gm_back"
@@ -186,3 +239,17 @@ style eos_atlas_counts is default:
     size 36
     kerning 6
     color gui.info_border
+
+style eos_galaxy_label is default:
+    font "fonts/Cinzel-Medium.ttf"
+    size 40
+    kerning 6
+    color "#E0A84A"
+    outlines [(4, "#08191B", 0, 0)]
+
+style eos_breadcrumb is default:
+    font "fonts/Cinzel-Medium.ttf"
+    size 34
+    kerning 4
+    color "#E0A84A"
+    outlines [(3, "#08191B", 0, 0)]
