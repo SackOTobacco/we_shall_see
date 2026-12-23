@@ -66,10 +66,19 @@ init python:
         def button_zoom(self, factor):
             self.set_zoom(self.zoom * factor)   ## centre-anchored
 
-        def focus_galaxy(self, cx, cy):
-            ## click a galaxy at fade0: zoom into it and centre it on screen (fade1)
-            self.zoom = min(EOS_MAP_MAXZ, EOS_MAP_FADE1 + 0.4)
-            z = self.zoom
+        def focus_galaxy(self, key):
+            ## click a galaxy at fade0: zoom into its SPRITE (eos_spin_layout, the
+            ## thing shown at fade1 -- not the territory centroid) and centre it.
+            gd = eos_spin_layout.get(key)
+            if not gd:
+                return
+            cx, cy, scale = gd[0], gd[1], gd[2]
+            ## size-aware zoom: frame each galaxy to ~80% of the map width,
+            ## clamped between the fade1 threshold and max zoom.
+            sprite = scale * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE
+            z = (EOS_MAP_W * 0.8) / sprite if sprite > 0 else EOS_MAP_MAXZ
+            z = max(EOS_MAP_FADE1 + 0.3, min(EOS_MAP_MAXZ, z))
+            self.zoom = z
             self.xadj.value = max(0.0, min(EOS_MAP_W * z - self._vw(), cx * z - self._vw() / 2.0))
             self.yadj.value = max(0.0, min(EOS_MAP_H * z - self._vh(), cy * z - self._vh() / 2.0))
             self.names_until = renpy.get_game_runtime() + EOS_NAMES_HOLD
@@ -223,7 +232,7 @@ screen galaxy_map(from_event=False):
                                 idle Null()
                                 hovered SetScreenVariable("hov", _hk)
                                 unhovered SetScreenVariable("hov", None)
-                                action Function(ms.focus_galaxy, _hc[0], _hc[1])
+                                action Function(ms.focus_galaxy, _hk)
 
     ## hover info panel: reuse the Information Box, pinned bottom-left (fixed)
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
