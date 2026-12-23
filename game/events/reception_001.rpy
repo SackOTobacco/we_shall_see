@@ -14,7 +14,7 @@ image reception_hall_background = Transform(
 init python:
 
     def reception_source_lines():
-        with renpy.file("events/reception_001_source.txt") as event_file:
+        with renpy.file("events/_source/reception_001_source.txt") as event_file:
             return event_file.read().decode("utf-8").splitlines()
 
 

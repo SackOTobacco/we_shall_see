@@ -31,7 +31,9 @@ init python:
 ## leak onto the "what" text via the character, so the default left-aligned ones
 ## (xpos 804, text_align 0.0) pushed short lines to the lower-left. Centering them
 ## here makes every line uniform, short or long, bare narration or spoken.
-define gui.dialogue_xpos = 645       ## (2560 - 1700) / 2, so the 1700-wide block is centered
+## Neutral dialogue config: the one box is positioned by the say screen below,
+## so every character inherits the same centred layout (no per-character drift).
+define gui.dialogue_xpos = 0
 define gui.dialogue_ypos = 0
 define gui.dialogue_width = 2550
 define gui.dialogue_text_xalign = 0.5
@@ -83,36 +85,52 @@ style eos_who is eos_heading:
     color "#E0A84A"
     xalign 0.5
 
+## DRY dialogue layout: the say box is ONE fixed-width, centred block, so every
+## line (any character, any length) starts and centres in the same place. Change
+## the width/alignment here and all dialogue follows. (gui.dialogue_* are unused.)
+define EOS_SAY_WIDTH = 2550
+define EOS_SAY_TOP = 1560      ## fixed top of the text box (same level every time)
+define EOS_SAY_NAME_H = 90     ## reserved height for the speaker name slot
 style eos_what is eos_text:
     size 57
-    xalign 0.5
-    xmaximum 2550
-    text_align 0.5
+    xalign 0.5            ## centre the text block (works for 1 line or many)
+    text_align 0.5        ## centre wrapped lines within the block
+    xmaximum EOS_SAY_WIDTH
+## Characters inject their "what" via the say_dialogue style; make it the same one,
+## so no per-character property fights the centred box.
+style say_dialogue is eos_what
 
 ## ---------- dialogue ----------
 screen say(who, what):
     add eos_band("gui/overlay/eos_dialogue.png")
 
-    vbox:
-        xpos 1920
-        xanchor 0.5
-        ypos 2063
-        yanchor 1.0
-        spacing 24
-
-        if who is not None:
-            text who id "who" style "eos_who"
-
-        window:
-            id "window"
-            style "eos_say_window"
-            text what id "what" style "eos_what" size (persistent.eos_text_size or 57)
+    ## THE dialogue box: one fixed-width, fixed-TOP, centred frame used by every
+    ## character and the narrator. The name sits in a reserved slot so the "what"
+    ## text always starts at the SAME vertical level - whether it's the prologue
+    ## narration, an event, 1 line or 3, with a speaker or without.
+    frame:
+        style "eos_say_frame"
+        has vbox
+        spacing 0
+        ## fixed-height name slot (keeps "what" at a constant y with or without a name)
+        fixed:
+            xsize EOS_SAY_WIDTH
+            ysize EOS_SAY_NAME_H
+            if who is not None:
+                text who id "who" style "eos_who" xalign 0.5 yalign 1.0
+        text what id "what" style "eos_what" size (persistent.eos_text_size or 57)
 
     if not renpy.variant("small"):
         add SideImage() xalign 0.0 yalign 1.0
 
-style eos_say_window is default:
+style eos_say_frame is default:
     background None
+    padding (0, 0)
+    xsize EOS_SAY_WIDTH
+    xpos 1920
+    xanchor 0.5
+    ypos EOS_SAY_TOP
+    yanchor 0.0
 
 ## Kill Ren'Py's default black dialogue textbox (gui/textbox.png). The teal
 ## eos_dialogue.png is the box now; without this the black one doubles up behind it.

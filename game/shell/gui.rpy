@@ -132,15 +132,11 @@ define gui.namebox_tile = False
 ## The placement of dialogue relative to the textbox. These can be a whole
 ## number of pixels relative to the left or top side of the textbox, or 0.5 to
 ## center.
-define gui.dialogue_xpos = 804
-define gui.dialogue_ypos = 150
 
 ## The maximum width of dialogue text, in pixels.
-define gui.dialogue_width = 2610
 
 ## The horizontal alignment of the dialogue text. This can be 0.0 for left-
 ## aligned, 0.5 for centered, and 1.0 for right-aligned.
-define gui.dialogue_text_xalign = 0.0
 
 
 ## Buttons #####################################################################
@@ -444,8 +440,6 @@ init python:
         ## Adjust the location of the textbox.
         gui.textbox_height = 480
         gui.name_xpos = 160
-        gui.dialogue_xpos = 180
-        gui.dialogue_width = 2200
 
         ## Change the size and spacing of various things.
         gui.slider_size = 72

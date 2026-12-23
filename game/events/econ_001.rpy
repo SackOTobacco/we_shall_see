@@ -25,7 +25,7 @@ init python:
     import re
 
     def econ_001_lines():
-        with renpy.file("events/econ_001_source.txt") as source:
+        with renpy.file("events/_source/econ_001_source.txt") as source:
             return source.read().decode("utf-8-sig").splitlines()
 
 

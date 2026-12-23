@@ -7,8 +7,8 @@
 ## map canvas = the base image; equals the screen at zoom 1.0 (whole map fits).
 define EOS_MAP_W = 3840
 define EOS_MAP_H = 2160
-define EOS_MAP_MINZ = 1.0        ## 1.0 = whole painted map fills the screen
-define EOS_MAP_MAXZ = 4.4        ## one galaxy roughly fills the screen
+define EOS_MAP_MINZ = 0.8        ## 0.8 = 20% more zoom-out; 1.0 fits the screen
+define EOS_MAP_MAXZ = 6.1        ## one galaxy roughly fills the screen
 define EOS_MAP_WHEEL = 1.12      ## zoom factor per wheel notch
 define EOS_MAP_SPIN_TURN = 12.0  ## seconds per galaxy rotation on the map (bigger = slower)
 define EOS_MAP_SPIN_SCALE = 1.5  ## size multiplier for each spinning galaxy
@@ -56,6 +56,17 @@ init python:
         def button_zoom(self, factor):
             self.set_zoom(self.zoom * factor)   ## centre-anchored
 
+        def focused(self):
+            ## the galaxy whose centre is nearest the screen centre (map pixels)
+            mx = (self._vw() / 2.0 + self.xadj.value) / self.zoom
+            my = (self._vh() / 2.0 + self.yadj.value) / self.zoom
+            best, bd = None, 1e18
+            for k, gd in eos_spin_layout.items():
+                d = (gd[0] - mx) ** 2 + (gd[1] - my) ** 2
+                if d < bd:
+                    bd, best = d, k
+            return best
+
     ## zoom -> layer opacity (pure functions of zoom; the ladder lives here).
     def eos_paint_alpha(z):
         if z <= EOS_MAP_FADE0: return 1.0
@@ -71,28 +82,65 @@ screen galaxy_map(from_event=False):
     zorder 200
     default ms = EosMapState()
 
-    ## the zoomable/pannable map layer
+    add Solid("#000000")               ## space backdrop (black margins when zoomed out)
+
+    ## the zoomable/pannable map layer. The outer box is at least the screen size so
+    ## that when zoomed out past fit (zoom < 1.0) the map centres instead of pinning
+    ## to a corner; the inner box holds the map at its scaled size.
+    $ _cw = int(max(EOS_MAP_W * ms.zoom, config.screen_width))
+    $ _ch = int(max(EOS_MAP_H * ms.zoom, config.screen_height))
     viewport id "eos_mapvp":
         xadjustment ms.xadj
         yadjustment ms.yadj
         draggable True
         mousewheel False
-        child_size (int(EOS_MAP_W * ms.zoom), int(EOS_MAP_H * ms.zoom))
+        child_size (_cw, _ch)
         fixed:
-            xysize (int(EOS_MAP_W * ms.zoom), int(EOS_MAP_H * ms.zoom))
-            ## painted chart (fades out) then 3D galaxies on black (fade in),
-            ## with a dip through black between -> "paint dissolves into the stars".
-            if eos_paint_alpha(ms.zoom) > 0.0:
-                add Transform("gui/gmap/base.png", zoom=ms.zoom, alpha=eos_paint_alpha(ms.zoom))
-            if eos_galaxies_alpha(ms.zoom) > 0.0:
-                add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
-                ## live turntables for galaxies that have one, over their still, fading
-                ## in with the galaxy layer. The spin is built at a fixed width (cached
-                ## once, so its rotation stays continuous) and the zoom is applied as an
-                ## outer Transform. 3D-on-demand; proximity + 6-budget comes next.
-                for _gk, _gd in eos_spin_layout.items():
-                    if eos_has_spin(_gk):
-                        add Transform(eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
+            xysize (_cw, _ch)
+            fixed:
+                xysize (int(EOS_MAP_W * ms.zoom), int(EOS_MAP_H * ms.zoom))
+                align (0.5, 0.5)
+                ## painted chart (fades out) then 3D galaxies on black (fade in),
+                ## with a dip through black between -> "paint dissolves into the stars".
+                if eos_paint_alpha(ms.zoom) > 0.0:
+                    add Transform("gui/gmap/base.png", zoom=ms.zoom, alpha=eos_paint_alpha(ms.zoom))
+                if eos_galaxies_alpha(ms.zoom) > 0.0:
+                    add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
+                    ## live turntables for galaxies that have one, over their still, fading
+                    ## in with the galaxy layer; spin built at a fixed width (continuous),
+                    ## zoom applied as an outer Transform. proximity + 6-budget comes next.
+                    for _gk, _gd in eos_spin_layout.items():
+                        if eos_has_spin(_gk):
+                            add Transform(eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
+
+    ## ---- fade0 atlas chrome: whole-atlas title + counts (fades out as you zoom in)
+    $ _a0 = eos_paint_alpha(ms.zoom)
+    if _a0 > 0.0:
+        vbox:
+            xalign 0.5
+            ypos 48
+            spacing 6
+            at Transform(alpha=_a0)
+            text "THE CELESTIAL ATLAS" style "eos_atlas_title"
+            add "gui/info_rule.png" xalign 0.5 zoom 2.4
+            text "The Known Realms" style "eos_atlas_sub" xalign 0.5
+        text "45 GALAXIES \u00b7 12 CHARTED" style "eos_atlas_counts" xpos 3750 ypos 84 xanchor 1.0 at Transform(alpha=_a0)
+
+    ## ---- fade1 title: focused galaxy name + status (fades in as you zoom into it)
+    $ _a1 = eos_galaxies_alpha(ms.zoom)
+    if _a1 > 0.0:
+        $ _foc = ms.focused()
+        $ _fname = eos_gmap_regions[_foc][0] if _foc in eos_gmap_regions else _foc
+        $ _finfo = eos_gmap_info.get(_foc) if _foc else None
+        $ _fsub = _finfo["gov"] if _finfo else "The Known Realms"
+        vbox:
+            xalign 0.5
+            ypos 48
+            spacing 6
+            at Transform(alpha=_a1)
+            text "[_fname!u]" style "eos_atlas_title"
+            add "gui/info_rule.png" xalign 0.5 zoom 2.4
+            text "[_fsub!q]" style "eos_atlas_sub" xalign 0.5
 
     ## mouse wheel = zoom toward the cursor
     key "mousedown_4" action Function(ms.wheel, EOS_MAP_WHEEL)
@@ -120,3 +168,21 @@ style eos_gm_back_text is default:
     color "#FBEBCB"
     hover_color "#E0A84A"
     outlines [(3, "#08191B", 0, 0)]
+
+
+## ---------- fade0 atlas chrome styles (Information Box palette) ----------
+style eos_atlas_title is default:
+    font "fonts/Cinzel-Bold.ttf"
+    size 110
+    kerning 14
+    color gui.info_border
+style eos_atlas_sub is default:
+    font "fonts/CrimsonText-Regular.ttf"
+    size 44
+    italic True
+    color gui.info_border
+style eos_atlas_counts is default:
+    font "fonts/Cinzel-Medium.ttf"
+    size 36
+    kerning 6
+    color gui.info_border

@@ -68,7 +68,7 @@ init python:
     }
 
     def reception_002_parse_source():
-        with renpy.file("events/reception_002_source.txt") as source_file:
+        with renpy.file("events/_source/reception_002_source.txt") as source_file:
             lines = source_file.read().decode("utf-8-sig").splitlines()
         events = []
         current = []

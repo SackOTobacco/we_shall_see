@@ -50,6 +50,9 @@ init python:
         if ckey in _eos_spin_cache:
             return _eos_spin_cache[ckey]
         dd = DynamicDisplayable(_EosSpinLoop(key, n, turn_time, draw_fps, reverse))
-        view = Transform(dd, zoom=width / 800.0, anchor=(0.5, 0.5))
+        ## size-agnostic: scale to the requested on-screen width from the actual
+        ## frame width, so galaxies rendered at any resolution (800, 1920, ...) fit.
+        fw = renpy.image_size("gui/gmap/spin/%s/f_0001.webp" % key)[0]
+        view = Transform(dd, zoom=width / float(fw), anchor=(0.5, 0.5))
         _eos_spin_cache[ckey] = view
         return view
