@@ -20,15 +20,29 @@ Running list of what to work on next. Newest priority at the top.
   - Target: ~1s ease-in/out, correct final centre + zoom (same as the instant
     version), paint→galaxies crossfade riding along.
 
-## Fade 1 (one galaxy) — not built yet
+## Fade 1 (one galaxy) — in progress (Suzerain first)
 
-- [ ] Planets per galaxy from `CODEX` (names/titles/lore) + real world positions.
-- [ ] 4 status marks on worlds (halo / seal / urgent+TURNS / dim) + count badge.
-- [ ] Planet hover box (name, N waiting, event rows); stays open on mouse-over.
+Design: planets are **baked into the spinning turntable**. Hovering a galaxy at
+fade 1 **freezes its spin to frame 0** (so the baked spheres hold still), then its
+planet names + marks + click-targets appear on them. Freeze is mouse-position
+driven (see `map_screen.rpy`), planet data in `planets_data.rpy`
+(`EOS_PLANETS`, frame-0 pixels read off `f_0001.webp`).
+
+- [x] Freeze-on-hover (spin stops at frame 0) — `eos_spin_still`.
+- [x] Suzerain planets: 4 of 5 (Isa Bellmaré capital, Mestwabele, Paolanii, Rizzi).
+- [x] Planet name labels (ease-in like galaxy names) + hover gilt.
+- [x] Event gilt halo + capital ring on planets.
+- [ ] **Planet click → enter planet / event view** (hit-boxes exist, `action` is a
+  TODO NullAction; needs a planet/event screen to go to).
+- [ ] **Troma** — the occluded 5th Suzerain sphere (next iteration).
+- [ ] **Real event source** — `EOS_PLANET_EVENTS` is a placeholder (capital only);
+  wire to the turn system / real per-planet events.
+- [ ] Planet **hover box** (name, N waiting, event rows) — reuse `info_box`.
+- [ ] More status marks (seen / urgent+TURNS / dim) + count badge.
 - [ ] MARKS legend (bottom-left, fade 1 only).
 - [ ] Breadcrumb BACK / Esc / scroll-out returns to fade 0.
-- [ ] Event source: map `current_event`/turn system → galaxy marks (no per-planet
-  `eos_events` yet).
+- [ ] Planet data for the **other galaxies** (aeteran, holy, kamm_emp) — read their
+  frame-0 spheres the same way.
 
 ## Alignment / art follow-ups
 
