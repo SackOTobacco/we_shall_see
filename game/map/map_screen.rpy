@@ -111,6 +111,7 @@ screen galaxy_map(from_event=False):
     modal True
     zorder 200
     default ms = EosMapState()
+    default hov = None                  ## charted galaxy under the mouse (fade0)
 
     add Solid(EOS_FOG_SKY)             ## flat sky background (dark teal-black)
     add "gui/atlas/sky_stars.png"      ## star sky, always visible under everything
@@ -155,6 +156,11 @@ screen galaxy_map(from_event=False):
                     $ _kmask = eos_known_mask()
                     if _kmask is not None:
                         add Transform(AlphaMask("gui/atlas/map_known.png", _kmask), zoom=ms.zoom, alpha=_pa)
+                    ## hover: dim the rest, relight the hovered territory + a gilt glow
+                    if hov is not None and is_known(hov) and eos_has_mask(hov):
+                        add Solid("#00000073")
+                        add Transform(AlphaMask("gui/atlas/map_known.png", "gui/atlas/mask_%s.png" % hov), zoom=ms.zoom)
+                        add Transform(AlphaMask(Solid("#E0A84A"), "gui/atlas/mask_%s.png" % hov), zoom=ms.zoom, alpha=0.18)
                 if eos_galaxies_alpha(ms.zoom) > 0.0:
                     add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
                     ## live turntables for galaxies that have one, over their still, fading
@@ -178,6 +184,7 @@ screen galaxy_map(from_event=False):
                                     pos (int(_cc[0] * ms.zoom), int((_cc[1] + 60) * ms.zoom))
                                     xanchor 0.5
                                     yanchor 0.0
+                                    color ("#E0A84A" if hov == _ck else "#FBEBCB")   ## gilt on hover
                                     at Transform(alpha=eos_paint_alpha(ms.zoom))
 
                 ## count badges: top-right of a charted galaxy that has events
@@ -198,6 +205,28 @@ screen galaxy_map(from_event=False):
                                 else:
                                     add "gui/atlas/atlas_badge_count.png" xysize (_bs, _bs)
                                 text "[_bn]" style "eos_badge_num" align (0.5, 0.5) size int(44 * ms.zoom)
+
+                ## hover hit areas (charted only), shaped by the reveal masks so
+                ## only the territory pixels react. Click is deferred (fade1 later).
+                if eos_paint_alpha(ms.zoom) > 0.0:
+                    for _hk in eos_region_center:
+                        if is_known(_hk) and eos_has_mask(_hk):
+                            imagebutton:
+                                at Transform(zoom=ms.zoom)
+                                xysize (EOS_MAP_W, EOS_MAP_H)
+                                focus_mask "gui/atlas/mask_%s.png" % _hk
+                                idle Null()
+                                hovered SetScreenVariable("hov", _hk)
+                                unhovered SetScreenVariable("hov", None)
+                                action NullAction()
+
+    ## hover info panel: reuse the Information Box, beside the hovered galaxy
+    if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
+        $ _hi = eos_gmap_info[hov]
+        $ _hc = eos_region_center.get(hov, (1920, 1080))
+        $ _sp = ms.screen_pos(_hc[0], _hc[1])
+        $ _hside = "left" if _sp[0] > config.screen_width / 2 else "right"
+        use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(int(_sp[0]), int(_sp[1])), side=_hside)
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
     $ _a0 = eos_atlas_title_alpha(ms.zoom)
