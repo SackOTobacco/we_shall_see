@@ -66,6 +66,15 @@ init python:
         def button_zoom(self, factor):
             self.set_zoom(self.zoom * factor)   ## centre-anchored
 
+        def focus_galaxy(self, cx, cy):
+            ## click a galaxy at fade0: zoom into it and centre it on screen (fade1)
+            self.zoom = min(EOS_MAP_MAXZ, EOS_MAP_FADE1 + 0.4)
+            z = self.zoom
+            self.xadj.value = max(0.0, min(EOS_MAP_W * z - self._vw(), cx * z - self._vw() / 2.0))
+            self.yadj.value = max(0.0, min(EOS_MAP_H * z - self._vh(), cy * z - self._vh() / 2.0))
+            self.names_until = renpy.get_game_runtime() + EOS_NAMES_HOLD
+            renpy.restart_interaction()
+
         def focused(self):
             ## the galaxy whose centre is nearest the screen centre (map pixels)
             mx = (self._vw() / 2.0 + self.xadj.value) / self.zoom
@@ -203,9 +212,9 @@ screen galaxy_map(from_event=False):
                                 text "[_bn]" style "eos_badge_num" align (0.5, 0.5) size int(44 * ms.zoom)
 
                 ## hover hit areas (charted only), shaped by the reveal masks so
-                ## only the territory pixels react. Click is deferred (fade1 later).
+                ## only the territory pixels react. Click zooms into the galaxy (fade1).
                 if eos_paint_alpha(ms.zoom) > 0.0:
-                    for _hk in eos_region_center:
+                    for _hk, _hc in eos_region_center.items():
                         if is_known(_hk) and eos_has_mask(_hk):
                             imagebutton:
                                 at Transform(zoom=ms.zoom)
@@ -214,7 +223,7 @@ screen galaxy_map(from_event=False):
                                 idle Null()
                                 hovered SetScreenVariable("hov", _hk)
                                 unhovered SetScreenVariable("hov", None)
-                                action NullAction()
+                                action Function(ms.focus_galaxy, _hc[0], _hc[1])
 
     ## hover info panel: reuse the Information Box, pinned bottom-left (fixed)
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
