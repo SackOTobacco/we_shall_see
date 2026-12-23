@@ -32,6 +32,10 @@ init python:
             self.names_until = 0.0          ## names show until this runtime (set on move)
             self.xadj = ui.adjustment(changed=self._moved)   ## viewport scroll (scaled px)
             self.yadj = ui.adjustment(changed=self._moved)
+            self.stop_key = None           ## galaxy spinning down / stopped under the mouse
+            self.stop_disp = None          ## its spin-down displayable
+            self.stop_t0 = 0.0             ## when the spin-down began (game runtime)
+            self.stop_T = 0.0              ## seconds it takes to come to rest
 
         def _moved(self, value):
             ## any pan/drag/zoom bumps the hold window (names_until = end of the hold)
@@ -167,6 +171,22 @@ screen galaxy_map(from_event=False):
         if eos_galaxies_alpha(ms.zoom) > 0.0:
             _mx, _my = renpy.get_mouse_pos()
             _frz = eos_galaxy_at((_mx + ms.xadj.value) / ms.zoom, (_my + ms.yadj.value) / ms.zoom)
+        ## hover changed: start a spin-DOWN on the newly hovered galaxy, and resume
+        ## the one we left from where it stopped (no position jump).
+        if _frz != ms.stop_key:
+            if ms.stop_key is not None:
+                eos_spin_resume(ms.stop_key)
+            ms.stop_key = _frz
+            if _frz is not None:
+                _sw = eos_spin_layout[_frz][2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE
+                ms.stop_t0 = renpy.get_game_runtime()
+                ms.stop_disp, ms.stop_T = eos_spin_stopper(_frz, _sw, ms.stop_t0)
+            else:
+                ms.stop_disp = None
+                ms.stop_T = 0.0
+        ## has the hovered galaxy finished coming to rest? (planets appear only then)
+        _frozen_still = (_frz is not None and ms.stop_disp is not None
+                         and (renpy.get_game_runtime() - ms.stop_t0) >= ms.stop_T)
     if eos_galaxies_alpha(ms.zoom) > 0.0:
         timer 0.03 repeat True action NullAction()   ## poll so freeze tracks the mouse
 
@@ -207,15 +227,15 @@ screen galaxy_map(from_event=False):
                     for _gk, _gd in eos_spin_layout.items():
                         if eos_has_spin(_gk) and _gk not in EOS_HIDE_SPIN:
                             $ _gw = _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE
-                            if _frz == _gk:
-                                ## hovered -> freeze on frame 0 so planets hold still
-                                add Transform(eos_spin_still(_gk, _gw), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
+                            if _frz == _gk and ms.stop_disp is not None:
+                                ## hovered -> ease the spin down to a stop at frame 0
+                                add Transform(ms.stop_disp, zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
                             else:
                                 add Transform(eos_spin_view(_gk, _gw, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
 
                     ## planets of the frozen galaxy: event gilt + capital ring, name
                     ## labels (easing in like the galaxy names), and click/hover targets.
-                    if _frz is not None and _frz in EOS_PLANETS:
+                    if _frozen_still and _frz in EOS_PLANETS:
                         $ _ga = eos_galaxies_alpha(ms.zoom)
                         for _pk, _pname, _ppx, _ppy, _pkind in EOS_PLANETS[_frz]:
                             $ _pc = eos_planet_canvas(_frz, _ppx, _ppy)
