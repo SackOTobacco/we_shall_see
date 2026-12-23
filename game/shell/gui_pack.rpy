@@ -89,7 +89,9 @@ style eos_who is eos_heading:
 ## line (any character, any length) starts and centres in the same place. Change
 ## the width/alignment here and all dialogue follows. (gui.dialogue_* are unused.)
 define EOS_SAY_WIDTH = 2550
-define EOS_SAY_TOP = 1560      ## fixed top of the text box (same level every time)
+define EOS_SAY_TOP = 1670      ## fixed top of the text box (same level every time).
+                              ## 4-line max @57 clears easily: 1670 + 90 name slot +
+                              ## 4*75 line height = 2060, 100px bottom margin.
 define EOS_SAY_NAME_H = 90     ## reserved height for the speaker name slot
 style eos_what is eos_text:
     size 57
@@ -153,13 +155,15 @@ style window:
 
 screen quick_menu():
     zorder 100
-    ## hide the quick bar while the galaxy map is open (it has its own controls)
-    if quick_menu and not renpy.get_screen("galaxy_map"):
+    ## The quick bar is dialogue navigation, so show it ONLY while a say/narration
+    ## line is on screen. That hides it on the desk, codex, event popups and every
+    ## other full-UI screen, where it used to float over their own controls. It also
+    ## stays hidden on the galaxy map, which has its own controls.
+    if quick_menu and renpy.get_screen("say") and not renpy.get_screen("galaxy_map"):
         hbox:
             xalign 0.5
-            ## In dialogue the text box sits at the bottom, so move this bar to
-            ## the top; otherwise keep it at the bottom.
-            ypos (36 if renpy.get_screen("say") else 1372)
+            ## The dialogue text box sits at the bottom, so the bar goes to the top.
+            ypos 36
             spacing 12
             style_prefix "eos_quick"
             textbutton _("Back") action Rollback()
@@ -180,7 +184,7 @@ screen choice(items):
         style "eos_choice_box"
         vbox:
             xfill True
-            spacing 54
+            spacing 49
             for i in items:
                 textbutton i.caption action i.action style "eosg_mid_button" text_style "eosg_word_big"
 
@@ -189,7 +193,7 @@ style eos_choice_box is default:
     xalign 0.5
     yalign 0.4
     xsize 2100
-    padding (90, 90, 90, 135)
+    padding (90, 81, 90, 122)
 
 ## ---------- game menu frame: save, load, preferences, history, about ----------
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
@@ -371,7 +375,7 @@ screen confirm(message, yes_action, no_action):
 
     vbox:
         align (0.5, 0.5)
-        spacing 105
+        spacing 95
         text _(message) style "eos_heading" size 90 xalign 0.5 xmaximum 2700 text_align 0.5
         hbox:
             xalign 0.5
@@ -438,10 +442,10 @@ screen eos_event(title, body, items):
         style "eos_event_box"
         vbox:
             xfill True
-            spacing 51
+            spacing 46
             text title style "eos_heading" size 96 xalign 0.5
             text body style "eos_what"
-            null height 60
+            null height 54
             for caption, act in items:
                 textbutton caption action act style "eosg_mid_button" text_style "eosg_word_big"
 
@@ -450,7 +454,7 @@ style eos_event_box is default:
     xalign 0.5
     yalign 0.5
     xsize 2550
-    padding (75, 105, 75, 165)
+    padding (75, 95, 75, 149)
 
 ## ---------- codex ----------
 ## entries = {"People": [("The Chancellor", "Keeper of the Seal", "Text")], ...}

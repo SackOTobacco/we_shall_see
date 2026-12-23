@@ -28,3 +28,7 @@
 # macOS cruft
 .DS_Store
 Icon?
+
+# Large 3D galaxy turntable frames (~450 MB). Not in git: distributed as a
+# GitHub Release asset. Fetch with: python3 tools/fetch_spin.py
+/game/gui/gmap/spin/
