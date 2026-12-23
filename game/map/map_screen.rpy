@@ -166,14 +166,30 @@ screen galaxy_map(from_event=False):
                         for _ck, _cc in eos_region_center.items():
                             if is_known(_ck):
                                 $ _clbl = eos_region_label(_ck)
-                                vbox:
-                                    pos (int(_cc[0] * ms.zoom), int(_cc[1] * ms.zoom))
+                                text "[_clbl]" style "eos_galaxy_label":
+                                    pos (int(_cc[0] * ms.zoom), int((_cc[1] + 60) * ms.zoom))
                                     xanchor 0.5
-                                    yanchor 1.0
-                                    spacing 4
+                                    yanchor 0.0
                                     at Transform(alpha=eos_paint_alpha(ms.zoom))
-                                    text "[_clbl]" style "eos_galaxy_label" xalign 0.5
-                                    text "\u25c6" size 22 color "#E0A84A" xalign 0.5 outlines [(3, "#08191B", 0, 0)]
+
+                ## count badges: top-right of a charted galaxy that has events
+                ## (gilt, sienna if any urgent). Always shown at fade0.
+                if eos_paint_alpha(ms.zoom) > 0.0:
+                    for _bk, _bev in eos_galaxy_events.items():
+                        if is_known(_bk) and _bk in eos_region_bbox:
+                            $ _bb = eos_region_bbox[_bk]
+                            $ _bn, _burg = _bev
+                            $ _bs = int(96 * ms.zoom)
+                            fixed:
+                                xysize (_bs, _bs)
+                                pos (int(_bb[2] * ms.zoom), int(_bb[1] * ms.zoom))
+                                anchor (0.5, 0.5)
+                                at Transform(alpha=eos_paint_alpha(ms.zoom))
+                                if _burg:
+                                    add Transform("gui/atlas/atlas_badge_count.png", matrixcolor=TintMatrix("#A0522D")) xysize (_bs, _bs)
+                                else:
+                                    add "gui/atlas/atlas_badge_count.png" xysize (_bs, _bs)
+                                text "[_bn]" style "eos_badge_num" align (0.5, 0.5) size int(44 * ms.zoom)
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
     $ _a0 = eos_atlas_title_alpha(ms.zoom)
@@ -264,10 +280,15 @@ style eos_atlas_counts is default:
 
 style eos_galaxy_label is default:
     font "fonts/Cinzel-Medium.ttf"
-    size 40
-    kerning 6
-    color "#E0A84A"
-    outlines [(4, "#08191B", 0, 0)]
+    size 38
+    kerning 4
+    color "#FBEBCB"             ## ivory (guide: gilt only on hover -- hover deferred)
+
+style eos_badge_num is default:
+    font "fonts/Cinzel-Bold.ttf"
+    size 44
+    color "#0C2A2D"            ## dark teal ink on the gilt disc
+    text_align 0.5
 
 style eos_breadcrumb is default:
     font "fonts/Cinzel-Medium.ttf"

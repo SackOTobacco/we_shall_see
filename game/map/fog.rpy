@@ -28,6 +28,26 @@ define eos_region_center = {
     "rosentine": (2687, 1108),
 }
 
+## territory bounding boxes (x0,y0,x1,y1) in new-art space; badge sits top-right.
+define eos_region_bbox = {
+    "suzerain": (1532, 550, 2537, 1021),
+    "aeteran": (868, 400, 1385, 777),
+    "kamm_emp": (1038, 844, 2047, 1451),
+    "holy": (1546, 834, 2515, 1305),
+    "lunar": (2532, 872, 3391, 1207),
+    "machine": (2410, 940, 2649, 1229),
+    "marx": (2992, 1126, 3329, 1219),
+    "rosentine": (2562, 1024, 2809, 1197),
+}
+
+## events waiting per galaxy: key -> (count, has_urgent). Filled by the game;
+## the screen only reads it. Sample values so badges are visible in dev.
+default eos_galaxy_events = {
+    "suzerain": (3, False),
+    "aeteran": (1, True),
+    "holy": (2, False),
+}
+
 init python:
     def eos_has_mask(k):
         return renpy.loadable("gui/atlas/mask_%s.png" % k)
