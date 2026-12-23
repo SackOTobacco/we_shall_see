@@ -238,18 +238,6 @@ screen galaxy_map(from_event=False):
     $ _bcrumb = "ATLAS" if not _lvl1 else ("ATLAS   ›   " + (eos_gmap_regions[_bcg][0].upper() if _bcg in eos_gmap_regions else _bcg.upper()))
     text "[_bcrumb]" style "eos_breadcrumb" xpos 60 ypos 54
 
-    ## zoom slider (right edge): +  /  position diamond  /  -
-    vbox:
-        xpos 3770 ypos 470
-        xanchor 0.5
-        spacing 20
-        textbutton "+" style "eos_gm_back" text_style "eos_gm_back_text" action Function(ms.button_zoom, 1.2)
-        fixed:
-            xysize (44, 620)
-            add Solid("#E0A84A99") xysize (4, 620) xalign 0.5
-            $ _zn = (ms.zoom - EOS_MAP_MINZ) / float(EOS_MAP_MAXZ - EOS_MAP_MINZ)
-            text "◆" size 30 color "#E0A84A" xalign 0.5 ypos int((1.0 - _zn) * 590) outlines [(3, "#08191B", 0, 0)]
-        textbutton "−" style "eos_gm_back" text_style "eos_gm_back_text" action Function(ms.button_zoom, 0.833)
 
     textbutton (_("Return to Event") if from_event else _("Back")):
         style "eos_gm_back"
