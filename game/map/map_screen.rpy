@@ -139,6 +139,7 @@ screen galaxy_map(from_event=False):
     zorder 200
     default ms = EosMapState()
     default hov = None                  ## charted galaxy under the mouse (fade0)
+    default hovplanet = None            ## planet under the mouse (fade1, frozen galaxy)
 
     add Solid(EOS_FOG_SKY)             ## flat sky background (dark teal-black)
     add "gui/atlas/sky_stars.png"      ## star sky, always visible under everything
@@ -156,6 +157,18 @@ screen galaxy_map(from_event=False):
     ## keep redrawing while any charted region is fading in (reveal style A)
     if eos_fog_revealing():
         timer 0.016 repeat True action NullAction()
+
+    ## fade 1: which planet-bearing galaxy is the mouse over? Hovering one freezes
+    ## its spin (to frame 0) so its planets can be read and picked. Driven by the
+    ## mouse position (screen->canvas) rather than hover buttons, so the planet
+    ## click-targets layered on top don't steal the galaxy's hover.
+    python:
+        _frz = None
+        if eos_galaxies_alpha(ms.zoom) > 0.0:
+            _mx, _my = renpy.get_mouse_pos()
+            _frz = eos_galaxy_at((_mx + ms.xadj.value) / ms.zoom, (_my + ms.yadj.value) / ms.zoom)
+    if eos_galaxies_alpha(ms.zoom) > 0.0:
+        timer 0.03 repeat True action NullAction()   ## poll so freeze tracks the mouse
 
     ## the zoomable/pannable map layer. The outer box is at least the screen size so
     ## that when zoomed out past fit (zoom < 1.0) the map centres instead of pinning
@@ -193,7 +206,42 @@ screen galaxy_map(from_event=False):
                     ## width (continuous), zoom applied as an outer Transform.
                     for _gk, _gd in eos_spin_layout.items():
                         if eos_has_spin(_gk) and _gk not in EOS_HIDE_SPIN:
-                            add Transform(eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
+                            $ _gw = _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE
+                            if _frz == _gk:
+                                ## hovered -> freeze on frame 0 so planets hold still
+                                add Transform(eos_spin_still(_gk, _gw), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
+                            else:
+                                add Transform(eos_spin_view(_gk, _gw, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
+
+                    ## planets of the frozen galaxy: event gilt + capital ring, name
+                    ## labels (easing in like the galaxy names), and click/hover targets.
+                    if _frz is not None and _frz in EOS_PLANETS:
+                        $ _ga = eos_galaxies_alpha(ms.zoom)
+                        for _pk, _pname, _ppx, _ppy, _pkind in EOS_PLANETS[_frz]:
+                            $ _pc = eos_planet_canvas(_frz, _ppx, _ppy)
+                            if _pc is not None:
+                                if _pk in EOS_PLANET_EVENTS:
+                                    add "gui/atlas/atlas_mark_event_halo.png":
+                                        anchor (0.5, 0.5) alpha _ga
+                                        zoom (EOS_PLANET_MARK / 512.0 * ms.zoom)
+                                        pos (int(_pc[0] * ms.zoom), int(_pc[1] * ms.zoom))
+                                if _pkind == "capital":
+                                    add "gui/atlas/atlas_mark_capital_ring.png":
+                                        anchor (0.5, 0.5) alpha _ga
+                                        zoom (EOS_PLANET_MARK / 512.0 * ms.zoom)
+                                        pos (int(_pc[0] * ms.zoom), int(_pc[1] * ms.zoom))
+                                text "[_pname]" style "eos_planet_label":
+                                    at eos_names_fade, Transform(alpha=_ga)
+                                    xanchor 0.5 yanchor 0.0
+                                    color ("#E0A84A" if hovplanet == _pk else "#FBEBCB")
+                                    pos (int(_pc[0] * ms.zoom), int((_pc[1] + EOS_PLANET_LABEL_DY) * ms.zoom))
+                                button:
+                                    style "empty"
+                                    xysize (int(EOS_PLANET_HIT * ms.zoom), int(EOS_PLANET_HIT * ms.zoom))
+                                    pos (int((_pc[0] - EOS_PLANET_HIT / 2.0) * ms.zoom), int((_pc[1] - EOS_PLANET_HIT / 2.0) * ms.zoom))
+                                    hovered SetScreenVariable("hovplanet", _pk)
+                                    unhovered SetScreenVariable("hovplanet", None)
+                                    action NullAction()   ## TODO: enter planet / event (next pass)
 
                 ## galaxy name labels, PINNED TO THE MAP (inside the viewport, scaled
                 ## coords) so they pan/zoom with the galaxies. They ease in while
@@ -343,6 +391,9 @@ style eos_galaxy_label is default:
     size 38
     kerning 4
     color "#FBEBCB"             ## ivory (guide: gilt only on hover -- hover deferred)
+
+style eos_planet_label is eos_galaxy_label:
+    size 24                      ## smaller than galaxy names (worlds sit close together)
 
 style eos_badge_num is default:
     font "fonts/Cinzel-Bold.ttf"

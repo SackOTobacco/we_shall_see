@@ -40,6 +40,21 @@ init python:
             i = f % self.n + 1
             return Image("gui/gmap/spin/%s/f_%04d.webp" % (self.key, i)), 1.0 / self.draw
 
+    ## static frame-0 (f_0001) scaled exactly like eos_spin_view, for the
+    ## freeze-on-hover state at fade 1 (spin stops so planets can be read/clicked).
+    _eos_still_cache = {}
+    def eos_spin_still(key, width):
+        ckey = (key, round(width, 1))
+        if ckey in _eos_still_cache:
+            return _eos_still_cache[ckey]
+        img = "gui/gmap/spin/%s/f_0001.webp" % key
+        if not renpy.loadable(img):
+            return None
+        fw = renpy.image_size(img)[0]
+        view = Transform(img, zoom=width / float(fw), anchor=(0.5, 0.5))
+        _eos_still_cache[ckey] = view
+        return view
+
     _eos_spin_cache = {}
     def eos_spin_view(key, width, turn_time=6.0, draw_fps=120):
         n = eos_spin_frames(key)
