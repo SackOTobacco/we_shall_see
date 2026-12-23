@@ -19,6 +19,10 @@ define EOS_MAP_FADE0 = 1.69
 define EOS_MAP_FADEMID = 1.79
 define EOS_MAP_FADE1 = 3.40
 
+define EOS_NAMES_HOLD = 3.0       ## seconds names stay visible after the last move
+define EOS_NAMES_FADE = 3.0       ## seconds names take to fade out after the hold
+define EOS_SHOW_BADGES = False    ## count badges hidden for now
+
 init python:
     ## All zoom/pan state + math in one place (DRY). The screen is a thin shell.
     class EosMapState(object):
@@ -29,8 +33,8 @@ init python:
             self.yadj = ui.adjustment(changed=self._moved)
 
         def _moved(self, value):
-            ## any pan/drag/zoom bumps the window: names stay for 0.3s after the last move
-            self.names_until = renpy.get_game_runtime() + 0.3
+            ## any pan/drag/zoom bumps the hold window (names_until = end of the hold)
+            self.names_until = renpy.get_game_runtime() + EOS_NAMES_HOLD
 
         def _vw(self):
             return float(config.screen_width)
@@ -53,7 +57,7 @@ init python:
             ny = (cy + oy0) * nz / z0 - cy
             self.xadj.value = max(0.0, min(EOS_MAP_W * nz - self._vw(), nx))
             self.yadj.value = max(0.0, min(EOS_MAP_H * nz - self._vh(), ny))
-            self.names_until = renpy.get_game_runtime() + 0.3
+            self.names_until = renpy.get_game_runtime() + EOS_NAMES_HOLD
             renpy.restart_interaction()
 
         def wheel(self, factor):
@@ -111,11 +115,15 @@ screen galaxy_map(from_event=False):
     add Solid(EOS_FOG_SKY)             ## flat sky background (dark teal-black)
     add "gui/atlas/sky_stars.png"      ## star sky, always visible under everything
 
-    ## galaxy names appear only while moving/dragging/zooming, then hide 0.3s after
+    ## galaxy names: full while moving + for EOS_NAMES_HOLD after the last move,
+    ## then a graceful EOS_NAMES_FADE fade-out. Computed alpha (not showif) so a
+    ## zoom/drag while already visible just keeps them up, never re-triggers.
     $ _now = renpy.get_game_runtime()
-    $ _names_on = _now < ms.names_until
+    $ _ndt = _now - ms.names_until
+    $ _names_alpha = 1.0 if _ndt <= 0.0 else max(0.0, 1.0 - _ndt / EOS_NAMES_FADE)
+    $ _names_on = _names_alpha > 0.0
     if _names_on:
-        timer (ms.names_until - _now) action NullAction()
+        timer 0.03 repeat True action NullAction()   ## drive the hold + fade-out
 
     ## keep redrawing while any charted region is fading in (reveal style A)
     if eos_fog_revealing():
@@ -160,9 +168,9 @@ screen galaxy_map(from_event=False):
                 ## coords) so they pan/zoom with the galaxies. They ease in while
                 ## moving and ease out 0.3s after the last move, and also fade with
                 ## the zoom band -- the same crossfade feel as the rest of the map.
-                showif eos_paint_alpha(ms.zoom) > 0.0 and _names_on:
+                if _names_on and eos_paint_alpha(ms.zoom) > 0.0:
                     fixed:
-                        at eos_names_fade
+                        at Transform(alpha=_names_alpha)
                         for _ck, _cc in eos_region_center.items():
                             if is_known(_ck):
                                 $ _clbl = eos_region_label(_ck)
@@ -173,8 +181,8 @@ screen galaxy_map(from_event=False):
                                     at Transform(alpha=eos_paint_alpha(ms.zoom))
 
                 ## count badges: top-right of a charted galaxy that has events
-                ## (gilt, sienna if any urgent). Always shown at fade0.
-                if eos_paint_alpha(ms.zoom) > 0.0:
+                ## (gilt, sienna if any urgent). Hidden for now via EOS_SHOW_BADGES.
+                if EOS_SHOW_BADGES and eos_paint_alpha(ms.zoom) > 0.0:
                     for _bk, _bev in eos_galaxy_events.items():
                         if is_known(_bk) and _bk in eos_region_bbox:
                             $ _bb = eos_region_bbox[_bk]
