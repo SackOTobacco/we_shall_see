@@ -220,7 +220,7 @@ screen galaxy_map(from_event=False):
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
         $ _hi = eos_gmap_info[hov]
         fixed:
-            at Transform(zoom=0.7)              ## info box reduced to 70%
+            at Transform(zoom=0.7, pos=(0, int(config.screen_height * 0.19)))   ## 70% size, lowered ~35%
             use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(gui.info_margin, config.screen_height), side="right")
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
