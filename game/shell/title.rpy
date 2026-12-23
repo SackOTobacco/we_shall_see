@@ -41,8 +41,8 @@ style eos_title is default:
 
 style eos_prompt is default:
     font "fonts/Cinzel-Medium.ttf"
-    size 72
-    kerning 9
+    size 50
+    kerning 6
     color "#FBEBCB"
 
 style eos_button is default:
