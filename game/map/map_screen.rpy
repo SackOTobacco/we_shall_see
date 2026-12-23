@@ -233,7 +233,7 @@ screen galaxy_map(from_event=False):
                                 idle Null()
                                 hovered SetScreenVariable("hov", _hk)
                                 unhovered SetScreenVariable("hov", None)
-                                action Function(ms.focus_galaxy, _hk)
+                                action NullAction()   ## click-to-enter disabled until layout is aligned
 
     ## hover info panel: reuse the Information Box, pinned bottom-left (fixed)
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
