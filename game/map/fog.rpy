@@ -21,18 +21,20 @@ image bg eos_starfield = Composite(
 default known_regions = set(eos_charted)
 default reveal_t = {}                    ## key -> start runtime, only while revealing
 
-## where each painted territory's name label sits: the mask centroid, in the
-## new map art's coordinates (regions.png / map_known). Regenerate if the art
-## moves. NOT eos_spin_layout -- that was tuned for the old base.png.
+## where each painted territory's name label / hover sits, in the new map art's
+## coordinates. These are the ARTIST-PLACED centre-pointers (regions_centerpointer,
+## 7680x4320 -> game space /2), authoritative over computed mask centroids. Only
+## the 8 painted regions have a pointer yet; add more as territories are painted.
+## NOT eos_spin_layout -- that was tuned for the old base.png.
 define eos_region_center = {
-    "suzerain": (1971, 777),
-    "aeteran": (1112, 593),
-    "kamm_emp": (1487, 1129),
-    "holy": (2006, 1089),
-    "lunar": (2979, 1023),
-    "machine": (2537, 1078),
-    "marx": (3151, 1169),
-    "rosentine": (2687, 1108),
+    "suzerain": (1853, 735),
+    "aeteran": (1082, 598),
+    "kamm_emp": (1450, 1130),
+    "holy": (2000, 1050),
+    "lunar": (2912, 990),
+    "machine": (2538, 1062),
+    "marx": (3134, 1148),
+    "rosentine": (2672, 1099),
 }
 
 ## territory bounding boxes (x0,y0,x1,y1) in new-art space; badge sits top-right.
