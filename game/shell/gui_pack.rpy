@@ -98,7 +98,19 @@ style eos_what is eos_text:
     xmaximum EOS_SAY_WIDTH
 ## Characters inject their "what" via the say_dialogue style; make it the same one,
 ## so no per-character property fights the centred box.
-style say_dialogue is eos_what
+## NOTE: screens.rpy's shadowed `style say_dialogue:` block is still LIVE for
+## styling (only SCREENS are overridden by init offset; STYLE blocks accumulate
+## across files). It sets a direct `xpos 0`; `is eos_what` only re-parents, so
+## that xpos 0 survives and, with eos_what's inherited `xanchor 0.5` (from
+## `xalign 0.5`), pinned the text's CENTRE to the box's left edge, running the
+## start of every line off screen. Re-assert the centred layout as DIRECT
+## properties here so the leaked xpos/xsize are overridden.
+style say_dialogue is eos_what:
+    xpos 0.5
+    xanchor 0.5
+    xsize EOS_SAY_WIDTH
+    xmaximum EOS_SAY_WIDTH
+    text_align 0.5
 
 ## ---------- dialogue ----------
 screen say(who, what):
