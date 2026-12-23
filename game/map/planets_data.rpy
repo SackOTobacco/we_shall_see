@@ -23,11 +23,18 @@ define EOS_PLANETS = {
     ],
 }
 
-## PLACEHOLDER event source: worlds here get the gilt event halo. There is no
-## per-planet event system yet (events are turn-flow, core/variables.rpy); wire
-## this to real data later. For now the capital shows an event so the gilt is visible.
+## Events per planet (fade-1 info panel). Each: (mark, title, event_label).
+##   mark is an EOS_INFO_MARKS key: "flare" (waiting), "seal" (petition),
+##   "urgent" (countdown), "dim" (resolved). Clicking a row in the panel jumps to
+##   that event label. Worlds listed here also get the gilt event halo.
+## PLACEHOLDER wiring: there is no per-planet event engine yet (events are turn-flow,
+## core/variables.rpy) -- these reuse existing event labels so the flow is live.
 define EOS_PLANET_EVENTS = {
-    "isa_bellmare": 1,
+    "isa_bellmare": [
+        ("flare",  "A Foreign Reception",   "reception_001"),
+        ("urgent", "The Treasury Question",  "econ_001"),
+        ("seal",   "The Grand Council",      "grand_council_001"),
+    ],
 }
 
 ## sizes in CANVAS px (multiplied by ms.zoom at draw time)
@@ -36,6 +43,18 @@ define EOS_PLANET_HIT = 26        ## click/hover hit-box on a planet
 define EOS_PLANET_LABEL_DY = 16   ## name offset below the planet
 
 init python:
+    ## does this planet have any event waiting? (drives the gilt halo)
+    def eos_planet_has_event(pk):
+        return bool(EOS_PLANET_EVENTS.get(pk))
+
+    ## find a planet by key -> (galaxy_key, frame_px, frame_py, kind), or None.
+    def eos_planet_lookup(pk):
+        for gk, lst in EOS_PLANETS.items():
+            for row in lst:
+                if row[0] == pk:
+                    return gk, row[2], row[3], row[4]
+        return None
+
     ## Centre of a planet in CANVAS coords, from its frame-0 pixel (px, py).
     ## The spin frame is drawn centred on the galaxy's layout position and scaled
     ## to `width` (= scale * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE); uniform scale.

@@ -140,6 +140,7 @@ screen galaxy_map(from_event=False):
     default ms = EosMapState()
     default hov = None                  ## charted galaxy under the mouse (fade0)
     default hovplanet = None            ## planet under the mouse (fade1, frozen galaxy)
+    default openworld = None            ## planet whose info + event panel is open
 
     add Solid(EOS_FOG_SKY)             ## flat sky background (dark teal-black)
     add "gui/atlas/sky_stars.png"      ## star sky, always visible under everything
@@ -241,7 +242,7 @@ screen galaxy_map(from_event=False):
                                     pos (int((_pc[0] - EOS_PLANET_HIT / 2.0) * ms.zoom), int((_pc[1] - EOS_PLANET_HIT / 2.0) * ms.zoom))
                                     hovered SetScreenVariable("hovplanet", _pk)
                                     unhovered SetScreenVariable("hovplanet", None)
-                                    action NullAction()   ## TODO: enter planet / event (next pass)
+                                    action SetScreenVariable("openworld", _pk)   ## open its info + events
 
                 ## galaxy name labels, PINNED TO THE MAP (inside the viewport, scaled
                 ## coords) so they pan/zoom with the galaxies. They ease in while
@@ -300,6 +301,24 @@ screen galaxy_map(from_event=False):
         fixed:
             at Transform(zoom=0.7, pos=(0, int(config.screen_height * 0.19)))   ## 70% size, lowered ~35%
             use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(gui.info_margin, config.screen_height), side="right")
+
+    ## planet info + event panel: click a planet -> its Information Box, with the
+    ## planet's events as clickable rows (hyperlinks). Click an event -> enter it;
+    ## click anywhere else -> dismiss. Opens beside the planet.
+    if openworld is not None and eos_planet_lookup(openworld) is not None:
+        python:
+            _wg, _wpx, _wpy, _wk = eos_planet_lookup(openworld)
+            _wc = eos_planet_canvas(_wg, _wpx, _wpy)
+            _wsx = int(_wc[0] * ms.zoom - ms.xadj.value)
+            _wsy = int(_wc[1] * ms.zoom - ms.yadj.value)
+            _wside = "left" if _wsx > config.screen_width / 2 else "right"
+            _winfo = CODEX.get(openworld, {})
+            _wrows = [(_m, _t, Jump(_lbl)) for (_m, _t, _lbl) in EOS_PLANET_EVENTS.get(openworld, [])]
+        button:                                   ## click-away to dismiss
+            style "empty"
+            xysize (config.screen_width, config.screen_height)
+            action SetScreenVariable("openworld", None)
+        use info_box(_winfo.get("name", openworld), kind=_winfo.get("title"), rows=_wrows, at=(_wsx, _wsy), side=_wside)
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
     $ _a0 = eos_atlas_title_alpha(ms.zoom)
