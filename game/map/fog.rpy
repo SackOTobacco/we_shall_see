@@ -14,9 +14,27 @@ define EOS_REVEAL_TIME = 1.0            ## seconds for a region to fade in
 default known_regions = set(eos_charted)
 default reveal_t = {}                    ## key -> start runtime, only while revealing
 
+## where each painted territory's name label sits: the mask centroid, in the
+## new map art's coordinates (regions.png / map_known). Regenerate if the art
+## moves. NOT eos_spin_layout -- that was tuned for the old base.png.
+define eos_region_center = {
+    "suzerain": (1971, 777),
+    "aeteran": (1112, 593),
+    "kamm_emp": (1487, 1129),
+    "holy": (2006, 1089),
+    "lunar": (2979, 1023),
+    "machine": (2537, 1078),
+    "marx": (3151, 1169),
+    "rosentine": (2687, 1108),
+}
+
 init python:
     def eos_has_mask(k):
         return renpy.loadable("gui/atlas/mask_%s.png" % k)
+
+    def eos_region_label(k):
+        r = eos_gmap_regions.get(k) if "eos_gmap_regions" in dir(store) else None
+        return (r[0] if r else k.replace("_", " ")).upper()
 
     def is_known(k):
         return k in store.known_regions

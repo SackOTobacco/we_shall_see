@@ -163,12 +163,11 @@ screen galaxy_map(from_event=False):
                 showif eos_paint_alpha(ms.zoom) > 0.0 and _names_on:
                     fixed:
                         at eos_names_fade
-                        for _ck in eos_charted:
-                            if _ck in eos_spin_layout and _ck in eos_gmap_regions:
-                                $ _cg = eos_spin_layout[_ck]
-                                $ _clbl = _ck.upper().replace("_", " ")
+                        for _ck, _cc in eos_region_center.items():
+                            if is_known(_ck):
+                                $ _clbl = eos_region_label(_ck)
                                 vbox:
-                                    pos (int(_cg[0] * ms.zoom), int((_cg[1] - _cg[2] - 36) * ms.zoom))
+                                    pos (int(_cc[0] * ms.zoom), int(_cc[1] * ms.zoom))
                                     xanchor 0.5
                                     yanchor 1.0
                                     spacing 4
