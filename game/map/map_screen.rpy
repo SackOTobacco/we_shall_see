@@ -100,13 +100,18 @@ screen galaxy_map(from_event=False):
     zorder 200
     default ms = EosMapState()
 
-    add Solid("#000000")               ## space backdrop (black margins when zoomed out)
+    add Solid(EOS_FOG_SKY)             ## flat sky background (dark teal-black)
+    add "gui/atlas/sky_stars.png"      ## star sky, always visible under everything
 
     ## galaxy names appear only while moving/dragging/zooming, then hide 0.3s after
     $ _now = renpy.get_game_runtime()
     $ _names_on = _now < ms.names_until
     if _names_on:
         timer (ms.names_until - _now) action NullAction()
+
+    ## keep redrawing while any charted region is fading in (reveal style A)
+    if eos_fog_revealing():
+        timer 0.016 repeat True action NullAction()
 
     ## the zoomable/pannable map layer. The outer box is at least the screen size so
     ## that when zoomed out past fit (zoom < 1.0) the map centres instead of pinning
@@ -126,8 +131,14 @@ screen galaxy_map(from_event=False):
                 align (0.5, 0.5)
                 ## painted chart (fades out) then 3D galaxies on black (fade in),
                 ## with a dip through black between -> "paint dissolves into the stars".
+                ## fog: dim UNKNOWN art, then KNOWN art shown through the union of
+                ## the charted regions' masks (guide: Known_Fog_and_Sky_Dev_Guide).
                 if eos_paint_alpha(ms.zoom) > 0.0:
-                    add Transform("gui/gmap/base.png", zoom=ms.zoom, alpha=eos_paint_alpha(ms.zoom))
+                    $ _pa = eos_paint_alpha(ms.zoom)
+                    add Transform("gui/atlas/map_unknown.png", zoom=ms.zoom, alpha=_pa)
+                    $ _kmask = eos_known_mask()
+                    if _kmask is not None:
+                        add Transform(AlphaMask("gui/atlas/map_known.png", _kmask), zoom=ms.zoom, alpha=_pa)
                 if eos_galaxies_alpha(ms.zoom) > 0.0:
                     add Transform("gui/gmap/galaxies.png", zoom=ms.zoom, alpha=eos_galaxies_alpha(ms.zoom))
                     ## live turntables for galaxies that have one, over their still, fading

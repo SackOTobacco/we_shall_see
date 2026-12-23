@@ -1,0 +1,57 @@
+## Known / Unknown atlas fog (guide: Known_Fog_and_Sky_Dev_Guide).
+## A region is either KNOWN (full colour, shown through its mask) or UNKNOWN
+## (the dim map art underneath). A tiny-star sky sits under everything.
+##
+## Masks are full-canvas gui/atlas/mask_<key>.png, generated from the border
+## layer (tools/eos_remap pipeline); only painted regions have one yet, so a
+## charted region with no mask simply stays dim until its territory is painted.
+## known_regions seeds from eos_charted so the map starts with the charted set.
+## Reveal style A (plain alpha fade), per the guide.
+
+define EOS_FOG_SKY = "#050D0F"          ## flat sky background below the stars
+define EOS_REVEAL_TIME = 1.0            ## seconds for a region to fade in
+
+default known_regions = set(eos_charted)
+default reveal_t = {}                    ## key -> start runtime, only while revealing
+
+init python:
+    def eos_has_mask(k):
+        return renpy.loadable("gui/atlas/mask_%s.png" % k)
+
+    def is_known(k):
+        return k in store.known_regions
+
+    def reveal_region(k):
+        """Call when the player charts a region: it fades unknown -> known."""
+        if k in store.known_regions:
+            return
+        store.known_regions.add(k)
+        store.reveal_t[k] = renpy.get_game_runtime()
+        renpy.restart_interaction()
+
+    def eos_fog_revealing():
+        return bool(store.reveal_t)
+
+    def eos_known_mask():
+        """Union of the known regions' masks, as the mask child for AlphaMask.
+        Each still-revealing region is alpha-ramped 0 -> 1 (style A). Returns a
+        3840x2160 Fixed, or None when nothing known is painted yet."""
+        now = renpy.get_game_runtime()
+        layers = []
+        for k in list(store.known_regions):
+            if not eos_has_mask(k):
+                continue
+            img = "gui/atlas/mask_%s.png" % k
+            t0 = store.reveal_t.get(k)
+            if t0 is None:
+                layers.append(img)
+            else:
+                frac = (now - t0) / EOS_REVEAL_TIME
+                if frac >= 1.0:
+                    store.reveal_t.pop(k, None)
+                    layers.append(img)
+                else:
+                    layers.append(Transform(img, alpha=max(0.0, frac)))
+        if not layers:
+            return None
+        return Fixed(*layers, xysize=(3840, 2160))
