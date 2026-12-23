@@ -180,7 +180,8 @@ screen galaxy_map(from_event=False):
                                     xanchor 0.5
                                     yanchor 0.0
                                     color ("#E0A84A" if hov == _ck else "#FBEBCB")   ## gilt on hover
-                                    at Transform(alpha=eos_paint_alpha(ms.zoom))
+                                    ## while one is focused, the others dim to 45%
+                                    at Transform(alpha=eos_paint_alpha(ms.zoom) * (0.45 if (hov is not None and hov != _ck) else 1.0))
 
                 ## count badges: top-right of a charted galaxy that has events
                 ## (gilt, sienna if any urgent). Hidden for now via EOS_SHOW_BADGES.
@@ -218,7 +219,9 @@ screen galaxy_map(from_event=False):
     ## hover info panel: reuse the Information Box, pinned bottom-left (fixed)
     if hov is not None and hov in eos_gmap_info and eos_paint_alpha(ms.zoom) > 0.0:
         $ _hi = eos_gmap_info[hov]
-        use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(gui.info_margin, int(config.screen_height * 0.62)), side="right")
+        fixed:
+            at Transform(zoom=0.7)              ## info box reduced to 70%
+            use info_box(eos_region_label(hov), kind=_hi.get("gov"), rows=[(None, "%s: %s" % (_a, _b)) for (_a, _b) in _hi.get("facts", [])], at=(gui.info_margin, config.screen_height), side="right")
 
     ## ---- fade0 atlas chrome: title opacity runs parallel to the fade0 zoom
     $ _a0 = eos_atlas_title_alpha(ms.zoom)
