@@ -29,7 +29,7 @@ image royal_great_cabin_background = Transform(
 )
 
 image bourbon_hunting_lodge_background = Transform(
-    "images/Bourbon’s_Hunting_Lodge.png",
+    "images/Bourbon_Hunting_Lodge.png",
     xsize=config.screen_width,
     ysize=config.screen_height
 )

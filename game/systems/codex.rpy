@@ -84,7 +84,7 @@ Since then, the Zerecks have transformed this installation into a formidable shi
 
 By 1601, the Zereck Domain no longer exists as a sovereign state, its former territories having been divided between Suzerain and the Kingdom of the Eternal Star. Nevertheless, the survival of its government in exile and much of its military under Caetzan protection means that the Zereck cause has not been entirely extinguished. The Domain's history, from its unification following foreign colonization to its eventual defeat by the galaxy's leading empires, demonstrates both the extraordinary military potential of the Zerecks and the dangers which come from that same potential when confronted by a stronger coalition.
 
-The Domain’s government in exile is currently led by Admiral Souzos, whilst the core Zereck territories are administered by Unktzar Adhipati Gordzakis.
+The Domain’s government in exile is currently led by Admiral Souzos Wenly, whilst the core Zereck territories are administered by Unktzar Adhipati Gordzakis Bakali.
 """
         },
 
