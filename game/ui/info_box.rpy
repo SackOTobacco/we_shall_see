@@ -38,12 +38,12 @@ define gui.info_w_list   = 1050          ## 700 with content rows
 define gui.info_gap      = 36            ## 24px gap from the selection
 define gui.info_margin   = 90            ## 60px off every screen edge
 
-## marks used in rows (shared with the map); x1.5 assets are 39x39
+## marks used in rows (shared with the map); 4k assets, drawn at 39x39 here
 define EOS_INFO_MARKS = {
-    "flare":  "gui/info_flare.png",     ## an event is waiting (gilt)
-    "seal":   "gui/info_seal.png",      ## a dialogue/petition with a person (red)
-    "urgent": "gui/info_urgent.png",    ## urgent, with a countdown (sienna)
-    "dim":    "gui/info_dim.png",       ## seen or resolved (ivory 30%)
+    "flare":  "gui/flare_4k.png",       ## an event is waiting (gilt)
+    "seal":   "gui/seal_4k.png",        ## a dialogue/petition with a person (red)
+    "urgent": "gui/urgent_4k.png",      ## urgent, with a countdown (sienna)
+    "dim":    "gui/dim_4k.png",         ## seen or resolved (ivory 30%)
 }
 
 ## opening: fade 0.15s and rise 18px (12px x1.5). closing is the caller's Hide.
@@ -71,7 +71,7 @@ screen info_box(title, kind=None, rows=[], action=None, action2=None, hint=None,
             has vbox
             spacing 21
             text title.upper() style "eos_info_title"
-            add "gui/info_rule.png" xalign 0.5
+            add "gui/info_rule.png" xalign 0.5 zoom (450.0 / 3840.0)
             if kind:
                 text kind style "eos_info_kind"
             if rows:
@@ -87,7 +87,7 @@ screen info_box(title, kind=None, rows=[], action=None, action2=None, hint=None,
                             has hbox
                             spacing 21
                             if _mark in EOS_INFO_MARKS:
-                                add EOS_INFO_MARKS[_mark] yalign 0.5
+                                add EOS_INFO_MARKS[_mark] xysize (39, 39) yalign 0.5
                             else:
                                 null width 39
                             text _line style "eos_info_row"
@@ -95,7 +95,7 @@ screen info_box(title, kind=None, rows=[], action=None, action2=None, hint=None,
                         hbox:
                             spacing 21
                             if _mark in EOS_INFO_MARKS:
-                                add EOS_INFO_MARKS[_mark] yalign 0.5
+                                add EOS_INFO_MARKS[_mark] xysize (39, 39) yalign 0.5
                             else:
                                 null width 39
                             text _line style "eos_info_row"
@@ -161,7 +161,7 @@ style eos_info_button_text is default:
 
 ## second action: OUTLINED gilt (never filled)
 style eos_info_button2 is default:
-    background Frame("gui/info_outline.png", 9, 9)
+    background Frame(Transform("gui/outline_4k.png", zoom=48.0 / 2048.0), 9, 9)
     padding (36, 18)
     xalign 0.0
 style eos_info_button2_text is default:

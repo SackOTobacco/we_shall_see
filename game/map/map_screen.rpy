@@ -251,7 +251,7 @@ screen galaxy_map(from_event=False):
             spacing 6
             at Transform(alpha=_a0)
             text "THE CELESTIAL ATLAS" style "eos_atlas_title"
-            add "gui/info_rule.png" xalign 0.5 zoom 2.4
+            add "gui/info_rule.png" xalign 0.5 zoom (1080.0 / 3840.0)
             text "The Known Realms" style "eos_atlas_sub" xalign 0.5
         text "[len(eos_spin_layout)] GALAXIES \u00b7 [len(eos_charted)] CHARTED" style "eos_atlas_counts" xpos 3750 ypos 84 xanchor 1.0 at Transform(alpha=_a0)
 
@@ -268,7 +268,7 @@ screen galaxy_map(from_event=False):
             spacing 6
             at Transform(alpha=_a1)
             text "[_fname!u]" style "eos_atlas_title"
-            add "gui/info_rule.png" xalign 0.5 zoom 2.4
+            add "gui/info_rule.png" xalign 0.5 zoom (1080.0 / 3840.0)
             text "[_fsub!q]" style "eos_atlas_sub" xalign 0.5
 
     ## mouse wheel = zoom toward the cursor
