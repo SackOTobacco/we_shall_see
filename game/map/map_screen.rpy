@@ -12,6 +12,7 @@ define EOS_MAP_MAXZ = 6.1        ## one galaxy roughly fills the screen
 define EOS_MAP_WHEEL = 1.12      ## zoom factor per wheel notch
 define EOS_MAP_SPIN_TURN = 12.0  ## seconds per galaxy rotation on the map (bigger = slower)
 define EOS_MAP_SPIN_SCALE = 1.5  ## size multiplier for each spinning galaxy
+define EOS_HIDE_SPIN = {"holy"}  ## galaxy keys whose 3D turntable is hidden (Luetzor)
 
 ## semantic-zoom crossfade band: painted map below FADE0, dip through black at
 ## FADEMID, 3D galaxies (gui/gmap/galaxies.png, aligned to the base) above FADE1.
@@ -180,7 +181,7 @@ screen galaxy_map(from_event=False):
                     ## in with the galaxy layer; spin built at a fixed width (continuous),
                     ## zoom applied as an outer Transform. proximity + 6-budget comes next.
                     for _gk, _gd in eos_spin_layout.items():
-                        if eos_has_spin(_gk):
+                        if eos_has_spin(_gk) and _gk not in EOS_HIDE_SPIN:
                             add Transform(eos_spin_view(_gk, _gd[2] * EOS_SPIN_WIDTH * EOS_MAP_SPIN_SCALE, turn_time=EOS_MAP_SPIN_TURN), zoom=ms.zoom, anchor=(0.5, 0.5), alpha=eos_galaxies_alpha(ms.zoom)) pos (int(_gd[0] * ms.zoom), int(_gd[1] * ms.zoom))
 
                 ## galaxy name labels, PINNED TO THE MAP (inside the viewport, scaled
@@ -286,6 +287,16 @@ screen galaxy_map(from_event=False):
         text_style "eos_gm_back_text"
         xpos 3690 ypos 2070 anchor (1.0, 0.5)
         action Return("back")
+
+    ## Codex HUD: "C" button at the info-box level (right edge) + dev Shift+C key.
+    ## The modal codex_book draws its own full-screen backdrop over this when open.
+    button:
+        style "eos_cb_hud"
+        xpos 3690 ypos 1712 anchor (1.0, 0.5)
+        action Show("codex_book")
+        text "C" style "eos_cb_hud_text"
+    if config.developer:
+        key "shift_K_c" action ToggleScreen("codex_book")
 
 
 ## ---------- map controls (Back / zoom buttons) ----------
